@@ -1,0 +1,24 @@
+{
+  "created_utc": "2026-11-06T22:08:42.654935+00:00",
+  "checks": {
+    "real_generation_and_fresh_certificate": {
+      "passed": true,
+      "artifact": "audit_incremental/test_new_state/uniqueness_certificate.json",
+      "count": 2
+    },
+    "full_pack_payload_and_resume": {
+      "passed": true,
+      "artifact": "audit_incremental/test_payload_state/complete.json",
+      "count": 8
+    },
+    "existing_body_ingestion_certificate": {
+      "passed": true,
+      "artifact": "audit_incremental/test_state/uniqueness_certificate.json",
+      "count": 16
+    }
+  },
+  "official_tracked_diff_empty": true,
+  "all_test_artifacts_excluded_from_production_ledger": true,
+  "controller": "audit_incremental/pipeline.py",
+  "duplicate_index_sha256": "563a0bcb3b51fc4944a6f14d0e7f8ec087f137d36741acae5e8d1b0a3b7da235"
+}

@@ -1,0 +1,15 @@
+{
+  "policy": "collect_all_candidates_screening_deferred",
+  "target_candidates": 500000,
+  "orientation_filter_enabled": false,
+  "hash_deduplication_enabled": false,
+  "current_service": "loki-collect-500k.service",
+  "current_progress": "run_logs/collection_progress.json",
+  "archive_kind": "unscreened full compatible collection",
+  "runtime_cap_hours": null,
+  "updated_utc": "2026-11-07T07:09:39.289691+00:00",
+  "source_sha256": {
+    "audit_incremental/collect.py": "e33026e6896a9acfb13d86babf5827f4bbaa0fea7d5d828078913d6a6b56acbf",
+    "audit_incremental/pack_collection.py": "40effa2783447e35119a2a84c388308bd469b6b804bbbb615b32a05f844b8ed6"
+  }
+}

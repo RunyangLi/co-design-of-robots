@@ -1,0 +1,35 @@
+derl/webdataset
+webdataset
+wandb
+vae/checkpoints
+log
+*.tar
+vae/*webdataset
+metamorph/output
+data/
+
+# Python caches and runtime logs
+__pycache__/
+*.py[cod]
+*.log
+*.lock
+
+# Generated datasets and experiment output
+/run_logs/
+/all_candidates/
+/official_1m_selected_500k/
+/unique_dataset/
+/derl/all_candidates/
+/derl/official_1m_selected_500k/
+/derl/collect_pack_smoke/
+/derl/incremental_payload_smoke/
+/derl/incremental_smoke/
+
+# Collection databases, manifests, snapshots, and test output
+/audit_incremental/state/
+/audit_incremental/collection_state*/
+/audit_incremental/official_1m_state/
+/audit_incremental/previous_orientation/
+/audit_incremental/test_*/
+/audit_incremental/packing_locks/
+/audit_incremental/source_snapshots/

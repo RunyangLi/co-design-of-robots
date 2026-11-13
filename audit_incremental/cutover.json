@@ -1,0 +1,11 @@
+{
+  "reason": "User requested incremental duplicate checking until500000pairwise nonduplicate bodies",
+  "paused_utc": "2026-11-06T21:53:45.593215+00:00",
+  "old_new_service": "loki-requested-500k.service",
+  "existing_raw_files": {
+    "xml": 16244,
+    "unimal_init": 16244
+  },
+  "preserved": true,
+  "old_audit_untouched": true
+}

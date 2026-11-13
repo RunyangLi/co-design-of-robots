@@ -1,0 +1,84 @@
+{
+  "requested_utc": "2026-11-07T07:00:59.108449+00:00",
+  "new_policy": "collect500000completevector-compatiblecandidates; deferallorientationfiltering",
+  "old_controller_stopped_for_switch": true,
+  "preserve_previous_orientation_ledger": true,
+  "previous_progress": {
+    "status": "running",
+    "stage": "initial_candidate_generation_and_check",
+    "pid": 2771865,
+    "updated_unix": 1794034735.543505,
+    "target_unique": 500000,
+    "first_check_candidates": 500000,
+    "valid_candidates_checked": 37763,
+    "unique_retained": 4008,
+    "duplicates": 33755,
+    "duplicate_fraction": 0.8938643645896778,
+    "invalid_or_incomplete": 0,
+    "raw_files_preserved": true,
+    "index": {
+      "queries": 37763,
+      "candidate_pairs": 36284,
+      "max_candidates_per_query": 2,
+      "official_comparisons": 35055,
+      "duplicates": 33755,
+      "tree_builds": 4,
+      "tree_rows_built": 2560,
+      "accepted": 4008,
+      "version": "official-orientation-sorted-coordinate-l2-lsm-v1",
+      "block_size": 512,
+      "threshold": 0.2,
+      "float_guard": 1e-08,
+      "query_radius": 0.20000001000000003,
+      "groups": {
+        "6": {
+          "trees": 0,
+          "tree_rows": 0,
+          "tail": 386,
+          "fallback": 0
+        },
+        "10": {
+          "trees": 1,
+          "tree_rows": 1024,
+          "tail": 261,
+          "fallback": 0
+        },
+        "7": {
+          "trees": 0,
+          "tree_rows": 0,
+          "tail": 463,
+          "fallback": 0
+        },
+        "5": {
+          "trees": 0,
+          "tree_rows": 0,
+          "tail": 226,
+          "fallback": 0
+        },
+        "9": {
+          "trees": 1,
+          "tree_rows": 512,
+          "tail": 302,
+          "fallback": 0
+        },
+        "8": {
+          "trees": 1,
+          "tree_rows": 512,
+          "tail": 206,
+          "fallback": 0
+        },
+        "4": {
+          "trees": 0,
+          "tree_rows": 0,
+          "tail": 116,
+          "fallback": 0
+        }
+      }
+    },
+    "runtime_limit": null,
+    "raw_dir": "/home/vivian/Desktop/runyangl/loki/derl/webdataset/ft",
+    "accepted_dir": "/home/vivian/Desktop/runyangl/loki/unique_dataset",
+    "ledger": "/home/vivian/Desktop/runyangl/loki/audit_incremental/state/ledger.sqlite3"
+  },
+  "no_dataset_or_environment_deletion": true
+}

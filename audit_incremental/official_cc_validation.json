@@ -1,0 +1,179 @@
+{
+  "schema_version": 1,
+  "recorded_utc": "2026-11-09T09:59:07.045875+00:00",
+  "repository": "/home/vivian/Desktop/runyangl/loki",
+  "status": "validation_passed_performance_measured",
+  "evidence_note": "Records previously completed executions and their observed outputs; this artifact creation did not rerun tests or modify source/production.",
+  "environment": {
+    "python": "3.8.20",
+    "packages": {
+      "numpy": "1.23.1",
+      "scipy": "1.10.1",
+      "networkx": "2.8.8"
+    },
+    "device": "CPU only; CUDA_VISIBLE_DEVICES empty during these tests",
+    "benchmark_cpu_parallelism": 1
+  },
+  "source_sha256": {
+    "audit_incremental/official_cc.py": "7c8194f0662cfb4e5710222c0d940027c351e1fcf2f267eca7df1e64a5f6e2ad",
+    "audit_incremental/test_official_cc.py": "1d764d87eb1b45731ba138ebcfb4f2a33f11fbd2179d4ab14aa1dc2992ebe9ae",
+    "derl/derl/utils/similarity.py": "e71d003d05106e6264723fa143b1917ffc36c11d78cf561d40ae4d53b99a0adf",
+    "derl/tools/evolution.py": "5dd6036b84cce87216622d86cc0f9807603cad2d291371e3251e9d1ab615cc5e",
+    "audit_incremental/dedup.py": "563a0bcb3b51fc4944a6f14d0e7f8ec087f137d36741acae5e8d1b0a3b7da235"
+  },
+  "fixture": {
+    "path": "/home/vivian/Desktop/runyangl/loki/audit_incremental/previous_orientation/ledger_snapshot.sqlite3",
+    "sqlite_sha256": "0f8337cff0451caaca6d0cc311e5ffc27fc02949f751e936dc94b29dbfcf9acc",
+    "table": "candidates",
+    "order": "sequence ASC",
+    "query": "SELECT body_id,nlimbs,orientations FROM candidates ORDER BY sequence",
+    "rows_used_by_real_benchmark": 37763,
+    "orientations_encoding": "original float64 BLOB reshaped to [nlimbs,9]",
+    "provenance_note": "Cached official geom_orientations_from_xml outputs; production orchestrator separately verifies XML hashes and cache provenance."
+  },
+  "tests": {
+    "passed": true,
+    "test_count": 13,
+    "failure_count": 0,
+    "error_count": 0,
+    "wall_seconds": 1.382,
+    "cases": [
+      {
+        "name": "test_chain_retains_nonrepresentative_bridge",
+        "passed": true
+      },
+      {
+        "name": "test_descriptor_collision_is_not_equivalence",
+        "passed": true
+      },
+      {
+        "name": "test_directed_argument_roundoff_safety",
+        "passed": true
+      },
+      {
+        "name": "test_does_not_consume_global_rng_before_selection",
+        "passed": true
+      },
+      {
+        "name": "test_exact_clones_and_row_permutations",
+        "passed": true
+      },
+      {
+        "name": "test_exact_string_key_tie_fails_instead_of_inventing_order",
+        "passed": true
+      },
+      {
+        "name": "test_interrupt_requires_rebuild",
+        "passed": true
+      },
+      {
+        "name": "test_late_bridge_merges_previously_separate_components",
+        "passed": true
+      },
+      {
+        "name": "test_literal_empty_singleton_graph_edge_case",
+        "passed": true
+      },
+      {
+        "name": "test_out_of_bound_uses_complete_fallback",
+        "passed": true
+      },
+      {
+        "name": "test_real_cached_512_full_graph",
+        "passed": true
+      },
+      {
+        "name": "test_representative_string_sort_is_not_numeric",
+        "passed": true
+      },
+      {
+        "name": "test_threshold_neighbors",
+        "passed": true
+      }
+    ],
+    "command": "source /home/vivian/miniconda3/etc/profile.d/conda.sh && conda activate loki && CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=$PWD:$PWD/derl python -m audit_incremental.test_official_cc",
+    "reference": "Official similarity.create_graph + networkx.connected_components on all unordered pairs; selection AST is extracted directly from the unchanged evolution.py source.",
+    "selection_equivalence": "Full ordered CC partitions, original-body labels, removed_ids, official keep worklist, padding_count, and post-shuffle RNG state matched. Multiple targets exercise K<target, K=target, K>target."
+  },
+  "real_512_exhaustive_fixture": {
+    "bodies": 512,
+    "all_unordered_pairs": 130816,
+    "official_true_edges": 349,
+    "connected_components": 350,
+    "full_partition_equals_official_networkx": true,
+    "labels_equal": true,
+    "selection_and_rng_equal": true,
+    "unique_ordered_orientation_groups": 430,
+    "clone_bodies": 82,
+    "official_group_comparisons": 84,
+    "official_clone_comparisons": 82,
+    "candidate_vertex_probes": 660,
+    "max_candidate_vertices_per_query": 4,
+    "wall_seconds_inside_engine_including_test_selections": 0.06525485124439001
+  },
+  "real_37763_benchmark": {
+    "kind": "real cached official-body matrices; performance measurement, not an exhaustive 37763-body all-pairs reference run",
+    "bodies": 37763,
+    "connected_components": 4008,
+    "unique_ordered_orientation_groups": 13665,
+    "clone_bodies": 24098,
+    "official_group_comparisons": 14850,
+    "official_clone_comparisons": 24098,
+    "bridging_unions": 9657,
+    "candidate_vertex_probes": 223793,
+    "max_candidate_vertices_per_query": 42,
+    "already_connected_probes_skipped": 199530,
+    "cached_false_directions_skipped": 9413,
+    "negative_cache_size": 5193,
+    "wall_seconds": 5.446084207389504,
+    "maxrss_kib": 533504,
+    "maxrss_includes": "Python, NumPy, SciPy, Torch and MuJoCo imports"
+  },
+  "million_node_capacity_replay": {
+    "kind": "CAPACITY REPLAY ONLY; not one million newly generated robots and not production completion",
+    "is_new_million_robot_dataset": false,
+    "new_physical_bodies_generated": 0,
+    "source_matrix_records": 37763,
+    "node_count": 1000000,
+    "replay_rule": "matrix[i] = cached_original_matrix[i % 37763]; body_id = stress-{i}-capacity",
+    "synthetic_ids": true,
+    "unique_ordered_orientation_groups": 13665,
+    "clone_nodes": 986335,
+    "connected_components": 4008,
+    "component_label_count": 1000000,
+    "selected_count": 500000,
+    "official_padding_count": 495992,
+    "selection_rng_seed_for_this_test_only": 3429,
+    "official_group_comparisons": 17055,
+    "official_clone_comparisons": 986335,
+    "bridging_unions": 9657,
+    "candidate_vertex_probes": 334622,
+    "max_candidate_vertices_per_query": 42,
+    "clone_queries_skipped_without_new_vertices": 948679,
+    "negative_cache_size": 7398,
+    "build_wall_seconds": 25.685221378225833,
+    "wall_seconds_including_labels_and_selection": 29.301340681966394,
+    "maxrss_kib": 744040,
+    "limits": "Replay has 13665 unique ordered matrices; it does not establish runtime for one million unique matrix groups. Selected padding bodies may share components by the official rule."
+  },
+  "exactness_conditions": {
+    "official_threshold": 0.2,
+    "official_comparison": "unchanged cdist + linear_sum_assignment, strict sum < 0.2 and equal limb counts",
+    "candidate_query_radius": 0.20000001000000003,
+    "float_guard": 1e-08,
+    "lower_bound": "For any row permutation pi, norm(sort_each_coordinate(A)-sort_each_coordinate(B),F) <= norm(A-B_pi,F) <= sum_i norm(A_i-B_pi(i),2).",
+    "storage_coalescing": "Only identical shape and original ordered float64 bytes; never rounded features, XML hashes, or unordered row canonicalization.",
+    "bridge_completeness": "All distinct ordered-matrix groups remain indexed, including already connected nonrepresentatives; only already connected pairs skip predicate checks.",
+    "directional_roundoff_safety": "Repeated exact copies expose any newly possible earlier-to-later argument direction; false-direction cache keys are ordered.",
+    "numeric_bounds": "Finite [n,9] float64, n<=64 and max absolute component<=2 for pruning; otherwise full same-count fallback.",
+    "representative_ties": "Within-component first-two-ID-segment string-key ties raise explicitly rather than inventing an order.",
+    "rng": "Engine construction and CC computation consume no global sampling RNG. Production selection uses the supplied saved unseeded parent RNG state."
+  },
+  "complexity_and_limitations": {
+    "storage": "O(N + U*D + bounded_negative_cache), LSM forest and union-find; no N*(N-1)/2 pair list or graph-edge object list.",
+    "compute": "Candidate filtering and exact cross-component tests; worst-case degenerate candidate distributions can still require O(U^2) work.",
+    "counter_semantics": "candidate_vertex_probes includes returned query vertices, self vertices and repeated directions; it is not an original unordered edge count.",
+    "production_state": "No production process was started, stopped, signalled or mutated by these validations; collect.py and pack_collection.py were not modified.",
+    "scientific_scope": "Correctness/capacity checks only; no RL training or morphology-behavior hypothesis evidence."
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "upstream_commit": "24aaac7eb2ecd8f1aada1e1ed0e2d91577fb578a",
+  "tracked_source_unchanged": true,
+  "files_sha256": {
+    "audit_incremental/collect.py": "4c078cf3d05729d0a72001ca6d41ba1c0a244c644f3e8b5bc162fae9556e81ce",
+    "audit_incremental/extend_collection.py": "56900fbc8c7b26a13d90d4ebd0af17a5bce5fecb639a002ee8035f12b46096b2",
+    "audit_incremental/generation.py": "b9629fa8121137fca6eb2177f2dff2ad58d992927ab29b1f6d91d1456345149a",
+    "audit_incremental/dedup.py": "563a0bcb3b51fc4944a6f14d0e7f8ec087f137d36741acae5e8d1b0a3b7da235",
+    "audit_incremental/official_cc.py": "7c8194f0662cfb4e5710222c0d940027c351e1fcf2f267eca7df1e64a5f6e2ad",
+    "audit_incremental/official_filter.py": "5cee044eb2cd212a78fbe40553e81c43546a79bb3163b3f4c5ccef081765d61c",
+    "audit_incremental/pack_collection.py": "0098d1e24e48dc2b2dc4c5cc2bfd0e9c5ea84aeab245cf8ee0ba52b8e095e3ad",
+    "audit_incremental/launch_official_1m.sh": "f6f4d669965eeab2e04927167f180cad83e9c8dc6f325f67398a2ff5d3354a1e"
+  },
+  "generated_unix": 1794218312.0107987,
+  "engine_policy": "complete official geometry CC, lexicographic representatives, official shuffle and padding",
+  "raw_files_retained": true
+}
