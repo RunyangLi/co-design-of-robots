@@ -89,10 +89,10 @@ LOKI_NUM_GPUS=2 bash submit_cluster.sh --dry-run
 sbatch submit_cluster.sh
 ```
 
-默认申请一个节点、两张 A100、32 个 CPU、128G 内存、24 小时。分区与 QoS 默认 `public`。这些是可修改的请求，不保证当前账号一定能匹配节点；如需调整，直接使用 `sbatch` 参数覆盖脚本头：
+默认申请一个节点、两张不限型号的 GPU、32 个 CPU、128G 内存、2 小时。分区与 QoS 默认 `public`。2 小时是作业时间上限；本地上次 50 万样本、40 簇的特征提取、KMeans 和分包校验三个阶段合计约 12.5 分钟，Sol 上暂估 15–60 分钟（不含排队），实际受节点 CPU 和存储速度影响。这些是可修改的请求，不保证当前账号一定能匹配节点；如需调整，直接使用 `sbatch` 参数覆盖脚本头：
 
 ```bash
-sbatch --gres=gpu:a100:4 --cpus-per-task=32 submit_cluster.sh
+sbatch --gres=gpu:4 --cpus-per-task=32 submit_cluster.sh
 ```
 
 GPU 数量默认根据 Slurm 的可见设备推导，也可用 `LOKI_NUM_GPUS` 选择其中一部分。脚本不会提交更多任务，不会把调度器分配的设备替换成固定物理卡号。

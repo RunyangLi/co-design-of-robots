@@ -5,8 +5,8 @@
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=32
 #SBATCH --mem=128G
-#SBATCH --gres=gpu:a100:2
-#SBATCH --time=1-00:00:00
+#SBATCH --gres=gpu:2
+#SBATCH --time=02:00:00
 #SBATCH --output=cluster_%j.out
 #SBATCH --error=cluster_%j.err
 #SBATCH --job-name=loki_cluster
@@ -17,7 +17,8 @@ if [[ "${1:-}" == --help || "${1:-}" == -h ]]; then
 Submit from the repository root: sbatch submit_cluster.sh
 Preview without loading Torch or submitting: bash submit_cluster.sh --dry-run
 
-Defaults: two A100s, 32 CPUs, 128G RAM, 24 hours. Site limits still apply.
+Defaults: two GPUs (any available model), 32 CPUs, 128G RAM, 2 hours.
+Site limits still apply; the time request is a limit, not a runtime estimate.
 Override Slurm resources on the sbatch command line; scripts never submit jobs.
 Environment options:
   LOKI_PROJECT_DIR       Repository root; defaults to Slurm submit directory.
