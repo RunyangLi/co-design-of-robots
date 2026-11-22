@@ -1,0 +1,28 @@
+[Unit]
+Description=Loki single cluster00 trial using epoch191 VAE
+After=default.target
+StartLimitIntervalSec=600
+StartLimitBurst=3
+
+[Service]
+Type=simple
+WorkingDirectory=/home/vivian/Desktop/runyangl/loki
+Environment=PYTHONPATH=/home/vivian/Desktop/runyangl/loki
+Environment=PYTHONUNBUFFERED=1
+Environment=CUDA_VISIBLE_DEVICES=1
+ExecStart=/home/vivian/miniconda3/envs/loki/bin/python -u -m reproduction.single_cluster --run-dir /home/vivian/Desktop/runyangl/loki/reproduction/runs/epoch191_20261113 --report-interval 300
+Restart=no
+RestartSec=30
+KillMode=control-group
+TimeoutStopSec=90
+CPUQuota=6400%
+CPUAffinity=64-127
+MemoryMax=160G
+Nice=5
+IOSchedulingClass=best-effort
+IOSchedulingPriority=6
+StandardOutput=append:/home/vivian/Desktop/runyangl/loki/reproduction/runs/epoch191_20261113/pipeline.log
+StandardError=append:/home/vivian/Desktop/runyangl/loki/reproduction/runs/epoch191_20261113/pipeline.log
+
+[Install]
+WantedBy=default.target

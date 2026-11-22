@@ -1,0 +1,25 @@
+LOKI current scope: single cluster00 trial (user change, 2026-11-14)
+
+Only evolution_cluster_00 is authorized. The original running trainer is
+preserved in memory and supervised until its full 1,220-update budget finishes.
+It then exports the top three final-pool agents and stops. All other clusters,
+4,000 unseen-task evaluations and 40 fine-tunes are cancelled.
+
+Reports:
+  reproduction/runs/epoch191_20261113/report.html
+  reproduction/runs/epoch191_20261113/report.pdf
+Final one-cluster artifacts:
+  reproduction/runs/epoch191_20261113/single_cluster_00/summary.json
+  reproduction/runs/epoch191_20261113/single_cluster_00/top_agents/
+
+Status:
+  systemctl --user status loki-reproduction-epoch191.service
+  tail -f reproduction/runs/epoch191_20261113/pipeline.log
+
+The service uses physical GPU1. Automatic start at login is disabled, and it
+does not restart after completion. The batch pipeline CLI refuses to launch
+while execution_scope.json selects the one-cluster trial.
+
+The selected trainer predates full reward-normalization sidecars. This
+controller preserves its original process instead of restarting from that
+legacy checkpoint. Other stopped checkpoints and input data remain intact.

@@ -1,0 +1,415 @@
+{
+  "format": "loki_runtime_restore_layout_v1",
+  "created_unix": 1795339922.1748288,
+  "repository": "RunyangLi/co-design-of-robots",
+  "runtime_paths_relative_to": "repository root",
+  "runtime_archive": {
+    "format": "tar.zst",
+    "part_names_in_order": [
+      "loki-runtime.tar.zst.part000",
+      "loki-runtime.tar.zst.part001",
+      "loki-runtime.tar.zst.part002",
+      "loki-runtime.tar.zst.part003"
+    ],
+    "concatenate_before_decompression": true,
+    "maximum_part_bytes": 1992294400,
+    "preserves_hardlinks": true,
+    "sources": [
+      "all_candidates.tar",
+      "all_candidates",
+      "audit_incremental/collection_state",
+      "audit_incremental/collection_state_1m",
+      "audit_incremental/official_1m_state",
+      "audit_incremental/packing_locks",
+      "audit_incremental/previous_orientation",
+      "audit_incremental/source_snapshots",
+      "audit_incremental/state",
+      "audit_incremental/test_accept",
+      "audit_incremental/test_archive.tar",
+      "audit_incremental/test_collect_all",
+      "audit_incremental/test_collect_fresh",
+      "audit_incremental/test_extension",
+      "audit_incremental/test_new_accept",
+      "audit_incremental/test_new_generation.log",
+      "audit_incremental/test_new_raw",
+      "audit_incremental/test_new_state",
+      "audit_incremental/test_official_workflow",
+      "audit_incremental/test_official_workflow_v2",
+      "audit_incremental/test_outputs",
+      "audit_incremental/test_pack.log",
+      "audit_incremental/test_pack_accept",
+      "audit_incremental/test_pack_state",
+      "audit_incremental/test_payload.log",
+      "audit_incremental/test_payload_accept",
+      "audit_incremental/test_payload_archive.tar",
+      "audit_incremental/test_payload_state",
+      "audit_incremental/test_pipeline.log",
+      "audit_incremental/test_resume.log",
+      "audit_incremental/test_state",
+      "collect_pack_smoke.tar",
+      "derl/all_candidates",
+      "derl/collect_pack_smoke",
+      "derl/incremental_payload_smoke",
+      "derl/incremental_smoke",
+      "derl/official_1m_selected_500k",
+      "derl/webdataset",
+      "incremental_payload_smoke.tar",
+      "incremental_smoke.tar",
+      "log",
+      "official_1m_selected_500k",
+      "reproduction/runs",
+      "run_logs",
+      "unique_dataset",
+      "vae/checkpoints",
+      "webdataset.tar"
+    ],
+    "exclude_patterns": [
+      "step_records",
+      "*/step_records",
+      "data_cache",
+      "*/data_cache",
+      "__pycache__",
+      "*/__pycache__",
+      "*.pyc",
+      ".git",
+      "*/.git",
+      "*.lock",
+      "official_1m_selected_500k.tar"
+    ]
+  },
+  "main_dataset": {
+    "asset": "webdataset_official_500k.tar.gz",
+    "compressed_bytes": 781498049,
+    "compressed_sha256": "eb1d1e6b2e8d5c245e3ea0803cf3ba8c0b4984700e0e1c45ecdf07eefa29b2d4",
+    "restore_path_relative_to_repo": "official_1m_selected_500k.tar",
+    "restored_bytes": 10344529920,
+    "restored_sha256": "37d81c649d09b8d793fe1511f017a45e27060aaa3156e7892e3f04fb63242a4d",
+    "write_outside_repository": false,
+    "overwrite_existing_data": false
+  },
+  "code_and_documentation": "Restore from the Git repository; not duplicated in runtime archive. Historical source snapshots within runtime directories remain provenance artifacts.",
+  "intentionally_excluded": [
+    "All step_records directories (55000 per-step replay/checkpoints)",
+    "All data_cache directories",
+    "__pycache__",
+    "*.pyc",
+    ".git",
+    "*.lock"
+  ],
+  "source_files_modified": false,
+  "archive_validation": {
+    "tar_inventory_passed": true,
+    "excluded_step_records_data_cache_present": false,
+    "counts": {
+      "regular_files": 4017549,
+      "all_members": 7028462,
+      "directories": 2806,
+      "hardlinks": 3008101,
+      "relative_symlinks": 6
+    },
+    "regular_payload_bytes": 52296326099,
+    "top_level_member_counts": {
+      "all_candidates.tar": 1,
+      "all_candidates": 1500002,
+      "audit_incremental": 415,
+      "collect_pack_smoke.tar": 1,
+      "derl": 3983793,
+      "incremental_payload_smoke.tar": 1,
+      "incremental_smoke.tar": 1,
+      "log": 32,
+      "official_1m_selected_500k": 1500002,
+      "reproduction": 31270,
+      "run_logs": 681,
+      "unique_dataset": 12028,
+      "vae": 234,
+      "webdataset.tar": 1
+    },
+    "all_required_artifacts_present": true,
+    "required_artifacts": [
+      "all_candidates.tar",
+      "reproduction/runs/epoch191_20261113/clustering/cluster_tars/latent_cluster40_0.tar",
+      "reproduction/runs/epoch191_20261113/clustering/cluster_tars/latent_cluster40_1.tar",
+      "reproduction/runs/epoch191_20261113/clustering/cluster_tars/latent_cluster40_10.tar",
+      "reproduction/runs/epoch191_20261113/clustering/cluster_tars/latent_cluster40_11.tar",
+      "reproduction/runs/epoch191_20261113/clustering/cluster_tars/latent_cluster40_12.tar",
+      "reproduction/runs/epoch191_20261113/clustering/cluster_tars/latent_cluster40_13.tar",
+      "reproduction/runs/epoch191_20261113/clustering/cluster_tars/latent_cluster40_14.tar",
+      "reproduction/runs/epoch191_20261113/clustering/cluster_tars/latent_cluster40_15.tar",
+      "reproduction/runs/epoch191_20261113/clustering/cluster_tars/latent_cluster40_16.tar",
+      "reproduction/runs/epoch191_20261113/clustering/cluster_tars/latent_cluster40_17.tar",
+      "reproduction/runs/epoch191_20261113/clustering/cluster_tars/latent_cluster40_18.tar",
+      "reproduction/runs/epoch191_20261113/clustering/cluster_tars/latent_cluster40_19.tar",
+      "reproduction/runs/epoch191_20261113/clustering/cluster_tars/latent_cluster40_2.tar",
+      "reproduction/runs/epoch191_20261113/clustering/cluster_tars/latent_cluster40_20.tar",
+      "reproduction/runs/epoch191_20261113/clustering/cluster_tars/latent_cluster40_21.tar",
+      "reproduction/runs/epoch191_20261113/clustering/cluster_tars/latent_cluster40_22.tar",
+      "reproduction/runs/epoch191_20261113/clustering/cluster_tars/latent_cluster40_23.tar",
+      "reproduction/runs/epoch191_20261113/clustering/cluster_tars/latent_cluster40_24.tar",
+      "reproduction/runs/epoch191_20261113/clustering/cluster_tars/latent_cluster40_25.tar",
+      "reproduction/runs/epoch191_20261113/clustering/cluster_tars/latent_cluster40_26.tar",
+      "reproduction/runs/epoch191_20261113/clustering/cluster_tars/latent_cluster40_27.tar",
+      "reproduction/runs/epoch191_20261113/clustering/cluster_tars/latent_cluster40_28.tar",
+      "reproduction/runs/epoch191_20261113/clustering/cluster_tars/latent_cluster40_29.tar",
+      "reproduction/runs/epoch191_20261113/clustering/cluster_tars/latent_cluster40_3.tar",
+      "reproduction/runs/epoch191_20261113/clustering/cluster_tars/latent_cluster40_30.tar",
+      "reproduction/runs/epoch191_20261113/clustering/cluster_tars/latent_cluster40_31.tar",
+      "reproduction/runs/epoch191_20261113/clustering/cluster_tars/latent_cluster40_32.tar",
+      "reproduction/runs/epoch191_20261113/clustering/cluster_tars/latent_cluster40_33.tar",
+      "reproduction/runs/epoch191_20261113/clustering/cluster_tars/latent_cluster40_34.tar",
+      "reproduction/runs/epoch191_20261113/clustering/cluster_tars/latent_cluster40_35.tar",
+      "reproduction/runs/epoch191_20261113/clustering/cluster_tars/latent_cluster40_36.tar",
+      "reproduction/runs/epoch191_20261113/clustering/cluster_tars/latent_cluster40_37.tar",
+      "reproduction/runs/epoch191_20261113/clustering/cluster_tars/latent_cluster40_38.tar",
+      "reproduction/runs/epoch191_20261113/clustering/cluster_tars/latent_cluster40_39.tar",
+      "reproduction/runs/epoch191_20261113/clustering/cluster_tars/latent_cluster40_4.tar",
+      "reproduction/runs/epoch191_20261113/clustering/cluster_tars/latent_cluster40_5.tar",
+      "reproduction/runs/epoch191_20261113/clustering/cluster_tars/latent_cluster40_6.tar",
+      "reproduction/runs/epoch191_20261113/clustering/cluster_tars/latent_cluster40_7.tar",
+      "reproduction/runs/epoch191_20261113/clustering/cluster_tars/latent_cluster40_8.tar",
+      "reproduction/runs/epoch191_20261113/clustering/cluster_tars/latent_cluster40_9.tar",
+      "reproduction/runs/epoch191_20261113/evolution/cluster_00/Unimal-v0.pt",
+      "reproduction/runs/epoch191_20261113/evolution/cluster_00/Unimal-v0_results.json",
+      "reproduction/runs/epoch191_20261113/evolution/cluster_00/last_training_state.pt",
+      "vae/checkpoints/fresh500_official500k_cuda1_20261113T065702Z/decoder.pt",
+      "vae/checkpoints/fresh500_official500k_cuda1_20261113T065702Z/encoder.pt",
+      "vae/checkpoints/fresh500_official500k_cuda1_20261113T065702Z/model.pt",
+      "webdataset.tar"
+    ],
+    "duplicate_non_directory_members": 0,
+    "unsafe_member_paths_or_links": 0,
+    "special_device_or_fifo_members": 0,
+    "relative_symlink_examples": [
+      {
+        "path": "log/train_vae/fresh500_official500k_cuda1_20261113T065702Z/wandb/debug.log",
+        "linkname": "offline-run-20261113_035551-yjzg8330/logs/debug.log",
+        "normalized_target": "log/train_vae/fresh500_official500k_cuda1_20261113T065702Z/wandb/offline-run-20261113_035551-yjzg8330/logs/debug.log"
+      },
+      {
+        "path": "log/train_vae/fresh500_official500k_cuda1_20261113T065702Z/wandb/debug-internal.log",
+        "linkname": "offline-run-20261113_035551-yjzg8330/logs/debug-internal.log",
+        "normalized_target": "log/train_vae/fresh500_official500k_cuda1_20261113T065702Z/wandb/offline-run-20261113_035551-yjzg8330/logs/debug-internal.log"
+      },
+      {
+        "path": "log/train_vae/fresh500_official500k_cuda1_20261113T065702Z/wandb/latest-run",
+        "linkname": "offline-run-20261113_035551-yjzg8330",
+        "normalized_target": "log/train_vae/fresh500_official500k_cuda1_20261113T065702Z/wandb/offline-run-20261113_035551-yjzg8330"
+      },
+      {
+        "path": "run_logs/fresh500_e2e/wandb/debug.log",
+        "linkname": "offline-run-20261112_235744-g4kqb4hr/logs/debug.log",
+        "normalized_target": "run_logs/fresh500_e2e/wandb/offline-run-20261112_235744-g4kqb4hr/logs/debug.log"
+      },
+      {
+        "path": "run_logs/fresh500_e2e/wandb/debug-internal.log",
+        "linkname": "offline-run-20261112_235744-g4kqb4hr/logs/debug-internal.log",
+        "normalized_target": "run_logs/fresh500_e2e/wandb/offline-run-20261112_235744-g4kqb4hr/logs/debug-internal.log"
+      },
+      {
+        "path": "run_logs/fresh500_e2e/wandb/latest-run",
+        "linkname": "offline-run-20261112_235744-g4kqb4hr",
+        "normalized_target": "run_logs/fresh500_e2e/wandb/offline-run-20261112_235744-g4kqb4hr"
+      }
+    ],
+    "preserved_root_tar_hardlink": {
+      "path": "webdataset.tar",
+      "target": "all_candidates.tar"
+    },
+    "independent_reader": "ctypes/libarchive",
+    "libarchive": "/home/vivian/miniconda3/lib/libarchive.so.13",
+    "header_scan_seconds": 64.0758850350976,
+    "zstd_test_passed": true,
+    "zstd_test_method": "complete stream decode with return-code check",
+    "wall_seconds": 64.39931117743254,
+    "fixture_validation": {
+      "passed": true,
+      "checks": [
+        "valid fixture exact counts/bytes/top-level/symlink agreement with Python tarfile",
+        "parent traversal rejected",
+        "absolute path rejected",
+        "duplicate file rejected",
+        "cache excluded rejected",
+        "unsafe hardlink rejected",
+        "missing earlier hardlink rejected",
+        "escaping symlink rejected",
+        "special FIFO rejected"
+      ],
+      "count": 9
+    },
+    "parts": [
+      "loki-runtime.tar.zst.part000",
+      "loki-runtime.tar.zst.part001",
+      "loki-runtime.tar.zst.part002",
+      "loki-runtime.tar.zst.part003"
+    ],
+    "compressed_bytes": 7093384957,
+    "completed_unix": 1795339813.4191394
+  },
+  "key_weight_checksums": [
+    {
+      "path": "reproduction/runs/epoch191_20261113/evolution/cluster_00/Unimal-v0.pt",
+      "bytes": 13347642,
+      "sha256": "1e4b386ce9973cbf67e238c2e28e9df123ca29186587a6e562261181877aed9b"
+    },
+    {
+      "path": "reproduction/runs/epoch191_20261113/evolution/cluster_00/last_training_state.pt",
+      "bytes": 56534679,
+      "sha256": "7faeb4aa9fdb1417a623ec7d92aeae88d0d37c3f3c7481ea7067df9d230786c6"
+    },
+    {
+      "path": "reproduction/runs/epoch191_20261113/evolution/cluster_01/Unimal-v0.pt",
+      "bytes": 13346810,
+      "sha256": "112e293244e18cfe9c4c6be21e5d331b6e54f46fbf2cae1b07793349458c98f3"
+    },
+    {
+      "path": "reproduction/runs/epoch191_20261113/evolution/cluster_01/last_training_state.pt",
+      "bytes": 51897559,
+      "sha256": "a88885e4b7001efabf9c15082a8b2b791eb233883f63fc991627b291da482f2c"
+    },
+    {
+      "path": "reproduction/runs/epoch191_20261113/evolution/cluster_02/Unimal-v0.pt",
+      "bytes": 13347578,
+      "sha256": "eb6b82414eff59f786c99db3e3a673dc99fe6eb50a66faca24b8fe628c1c3471"
+    },
+    {
+      "path": "reproduction/runs/epoch191_20261113/evolution/cluster_02/last_training_state.pt",
+      "bytes": 40937367,
+      "sha256": "411f031eca6eb6936455135a7cad6198767d5947eb7eea13655422357f86b4f0"
+    },
+    {
+      "path": "reproduction/runs/epoch191_20261113/evolution/cluster_03/Unimal-v0.pt",
+      "bytes": 13347642,
+      "sha256": "5595244a10aafcf5b5900a32cbb041a7efcfffba74a91a987bea410b179dfd61"
+    },
+    {
+      "path": "reproduction/runs/epoch191_20261113/evolution/cluster_03/last_training_state.pt",
+      "bytes": 41066199,
+      "sha256": "5cd2563f2c2085ce13cfb47964a2086162e4f2bc39c68f9b40240e3d471cb924"
+    },
+    {
+      "path": "reproduction/runs/epoch191_20261113/evolution/cluster_04/Unimal-v0.pt",
+      "bytes": 13347066,
+      "sha256": "b89295e1f0e54796b35c02f84ed29ccb4fd5dd1dce7e25aaf40a691c87abf2c8"
+    },
+    {
+      "path": "reproduction/runs/epoch191_20261113/evolution/cluster_04/last_training_state.pt",
+      "bytes": 41079959,
+      "sha256": "04f02e5144acab51ef6bc6267ada1b49d4ffe404a750fb46c60800b75ec29bf2"
+    },
+    {
+      "path": "reproduction/runs/epoch191_20261113/evolution/cluster_05/Unimal-v0.pt",
+      "bytes": 13347322,
+      "sha256": "3562f95430397d553606aae463c0a1bd963f0ede4c548c3362cec24c046f72ab"
+    },
+    {
+      "path": "reproduction/runs/epoch191_20261113/evolution/cluster_05/last_training_state.pt",
+      "bytes": 40781079,
+      "sha256": "8abeb9a8f8bf5f652c016a3cf7207ca1bf600df26e9d887367bc822034f66d3e"
+    },
+    {
+      "path": "reproduction/runs/epoch191_20261113/inputs/vae_epoch191/decoder.pt",
+      "bytes": 376294,
+      "sha256": "ce51ab427ce5af45915cb8e7d7b4a65cf0944d654bfe51cc80c96b5337ceb1c2"
+    },
+    {
+      "path": "reproduction/runs/epoch191_20261113/inputs/vae_epoch191/encoder.pt",
+      "bytes": 381441,
+      "sha256": "a5fcc5e77acd77e80fe3b8c6c5fca559d4a093e1c34046112a035e38264271a2"
+    },
+    {
+      "path": "reproduction/runs/epoch191_20261113/inputs/vae_epoch191/model.pt",
+      "bytes": 1112002,
+      "sha256": "60b2455b5a0c1ee9ccfbfa0ae95db413d7f52600e5ddc4af4382cf8a2fc622cb"
+    },
+    {
+      "path": "vae/checkpoints/fresh500_official500k_cuda1_20261113T065702Z/decoder.pt",
+      "bytes": 376294,
+      "sha256": "ce51ab427ce5af45915cb8e7d7b4a65cf0944d654bfe51cc80c96b5337ceb1c2"
+    },
+    {
+      "path": "vae/checkpoints/fresh500_official500k_cuda1_20261113T065702Z/encoder.pt",
+      "bytes": 381441,
+      "sha256": "a5fcc5e77acd77e80fe3b8c6c5fca559d4a093e1c34046112a035e38264271a2"
+    },
+    {
+      "path": "vae/checkpoints/fresh500_official500k_cuda1_20261113T065702Z/initial_training_state.pt",
+      "bytes": 1135802,
+      "sha256": "0e86ac48c00b6864ed01a8eac65cde306ea34b800399c747d1c1639e9ddebf59"
+    },
+    {
+      "path": "vae/checkpoints/fresh500_official500k_cuda1_20261113T065702Z/last_model.pt",
+      "bytes": 1115890,
+      "sha256": "fbaaaadab5f58f8139c1509d2e9b8d270b9a866550fc6c2a283343e9b451389a"
+    },
+    {
+      "path": "vae/checkpoints/fresh500_official500k_cuda1_20261113T065702Z/last_training_state.pt",
+      "bytes": 4611398,
+      "sha256": "8087ec68db57bf89d26a8c7a4bc88eaaa3383dcd6746b056cb765be83ae7f4d3"
+    },
+    {
+      "path": "vae/checkpoints/fresh500_official500k_cuda1_20261113T065702Z/model.pt",
+      "bytes": 1112002,
+      "sha256": "60b2455b5a0c1ee9ccfbfa0ae95db413d7f52600e5ddc4af4382cf8a2fc622cb"
+    },
+    {
+      "path": "vae/checkpoints/fresh500_official500k_cuda1_20261113T065702Z/model_0.pt",
+      "bytes": 1125374,
+      "sha256": "c85a3452eb707b479022ccec368f0d1b011a2a0e25db5478dd258b352736f85f"
+    },
+    {
+      "path": "vae/checkpoints/fresh500_official500k_cuda1_20261113T065702Z/model_100.pt",
+      "bytes": 1126394,
+      "sha256": "d781fc7096649c4614e420f16804f4818eee69f00317f2a9cba2daa0a09ebb53"
+    },
+    {
+      "path": "vae/checkpoints/fresh500_official500k_cuda1_20261113T065702Z/model_200.pt",
+      "bytes": 1126394,
+      "sha256": "a734121c605257017e069494b3fb839fc01ebe63fbac55431e18b1adb4c3f990"
+    },
+    {
+      "path": "vae/checkpoints/fresh500_official500k_cuda1_20261113T065702Z/model_300.pt",
+      "bytes": 1126394,
+      "sha256": "88a8bfeaf56a4fd216ff211e996f0a69063da4cde7c25d1978a60743c25e68e4"
+    },
+    {
+      "path": "vae/checkpoints/fresh500_official500k_cuda1_20261113T065702Z/model_400.pt",
+      "bytes": 1126394,
+      "sha256": "da53ddc4f0cd58ec32feef9686ad169054d295b63e8909a309a9fc17a5612085"
+    }
+  ],
+  "release_assets": [
+    {
+      "name": "loki-runtime.tar.zst.part000",
+      "bytes": 1992294400,
+      "sha256": "392709bbb80c002c43fc9179dafe1613df32ceceb8934c6d600fab97bbc43c9f",
+      "role": "runtime_archive_part",
+      "part_index": 0
+    },
+    {
+      "name": "loki-runtime.tar.zst.part001",
+      "bytes": 1992294400,
+      "sha256": "a89506c7b8b958fb82cc505f39d272f665850305a5c31c6cda115bb7b203fddd",
+      "role": "runtime_archive_part",
+      "part_index": 1
+    },
+    {
+      "name": "loki-runtime.tar.zst.part002",
+      "bytes": 1992294400,
+      "sha256": "1931de14f96bc5e2107bf1b216bb69575239321a655efcae6bc61eec149cfe5c",
+      "role": "runtime_archive_part",
+      "part_index": 2
+    },
+    {
+      "name": "loki-runtime.tar.zst.part003",
+      "bytes": 1116501757,
+      "sha256": "07c2d123a793bb2e58431d14e2856721610b095539ea7541262c0b4e5bc54ce9",
+      "role": "runtime_archive_part",
+      "part_index": 3
+    },
+    {
+      "name": "webdataset_official_500k.tar.gz",
+      "bytes": 781498049,
+      "sha256": "eb1d1e6b2e8d5c245e3ea0803cf3ba8c0b4984700e0e1c45ecdf07eefa29b2d4",
+      "role": "main_dataset_gzip"
+    }
+  ]
+}

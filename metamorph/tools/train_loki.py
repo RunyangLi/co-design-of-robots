@@ -65,6 +65,8 @@ def get_hparams():
 
 def cleanup_tensorboard():
     tb_dir = os.path.join(cfg.OUT_DIR, "tensorboard")
+    if not os.path.isdir(tb_dir):
+        return
 
     # Assume there is only one sub_dir and break when it's found
     for content in os.listdir(tb_dir):
@@ -93,6 +95,7 @@ def parse_args():
     parser.add_argument("opts", help="See morphology/core/config.py for all options", default=None, nargs=argparse.REMAINDER)
     parser.add_argument('--device', type=str, default='cuda:0', help='device to run the model on')
     parser.add_argument('--vae_path', type=str, default='5k_xml_vae', help='path to the vae model')
+    parser.add_argument('--resume-state', default='', help='Full PPO state path, or auto')
 
     if len(sys.argv) == 1:
         parser.print_help()
@@ -108,7 +111,10 @@ def loki_train(args, train=True):
         torch.backends.cudnn.deterministic = cfg.CUDNN.DETERMINISTIC
 
     torch.set_num_threads(1)
+    from reproduction import training_state
+    resume_state = training_state.load_requested(args.resume_state, cfg, "evolution")
     LOKITrainer = LOKI(args)
+    training_state.restore(LOKITrainer, resume_state)
     if train:
         LOKITrainer.train()
         hparams = get_hparams()
@@ -136,6 +142,8 @@ def main():
     set_cfg_options()
     os.makedirs(cfg.OUT_DIR, exist_ok=True)
     cfg.ENV.WALKER_DIR = cfg.OUT_DIR
+    from reproduction.startup_options import apply_startup_options
+    apply_startup_options(cfg.OUT_DIR)
 
     # initialize wandb
     if cfg.LOKI.TRAIN:

@@ -33,3 +33,9 @@ __pycache__/
 /audit_incremental/test_*/
 /audit_incremental/packing_locks/
 /audit_incremental/source_snapshots/
+
+# Reproduction outputs (source runners and checkpoint evidence stay tracked)
+/reproduction/runs/
+
+# Downloaded migration assets are distributed through GitHub Releases.
+/.migration-downloads/

@@ -67,14 +67,16 @@ class PPO:
         self.fps = 0
 
     def train(self, exit_cond=None):
+        from reproduction import training_state
         obs = self.envs.reset()
+        training_state.restore_rng_once(self)
         ep_rew = defaultdict(lambda: deque(maxlen=10))
         ep_pos = deque(maxlen=10)
         ep_vel = deque(maxlen=10)
         ep_metric = deque(maxlen=10)
         self.start = time.time()
 
-        for cur_iter in range(cfg.PPO.MAX_ITERS):
+        for cur_iter in range(getattr(self, "_reproduction_start_iter", 0), cfg.PPO.MAX_ITERS):
             print("!! ", cur_iter, cfg.PPO.MAX_ITERS, flush=True)
 
             if cfg.PPO.LINEAR_LR_DECAY:
@@ -145,6 +147,9 @@ class PPO:
             if len(ep_metric) > 1:
                 self.mean_metric.append(round(np.mean(ep_metric), 2))
 
+            if getattr(self, "_reproduction_checkpoint_enabled", False) and cur_iter % 100 == 0:
+                training_state.save(self, cfg, cur_iter, "evaluation")
+
             if (
                 exit_cond == "population_init" and
                 eu.get_population_size() >= cfg.EVO.INIT_POPULATION_SIZE
@@ -157,6 +162,8 @@ class PPO:
             ):
                 return
 
+        if getattr(self, "_reproduction_checkpoint_enabled", False) and cfg.PPO.MAX_ITERS > 0:
+            training_state.save(self, cfg, cfg.PPO.MAX_ITERS - 1, "evaluation")
         print("Finished Training: {}".format(self.file_prefix))
 
     def train_on_batch(self):

@@ -386,6 +386,9 @@ _C.LOKI.CLUSTER_LABEL = 0 # 0 to 49 (total 50 clusters)
 
 _C.LOKI.NUM_CLUSTERS = 50
 
+# Isolate generated cluster archives without replacing shared data.
+_C.LOKI.CLUSTER_TAR_DIR = "../data"
+
 _C.LOKI.MUTATE_SAMPLE = False
 
 # Max timesteps for evaluation

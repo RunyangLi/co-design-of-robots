@@ -68,12 +68,14 @@ class PPO:
         self.fps = 0
 
     def train(self):
+        from reproduction import training_state
         self.save_sampled_agent_seq(0)
         obs = self.envs.reset()
+        training_state.restore_rng_once(self)
         self.buffer.to(self.device)
         self.start = time.time()
 
-        for cur_iter in range(cfg.PPO.MAX_ITERS):
+        for cur_iter in range(getattr(self, "_reproduction_start_iter", 0), cfg.PPO.MAX_ITERS):
             print("!! ", cur_iter, cfg.PPO.MAX_ITERS, flush=True)
             if cfg.PPO.EARLY_EXIT and cur_iter >= cfg.PPO.EARLY_EXIT_MAX_ITERS:
                 break
@@ -122,7 +124,10 @@ class PPO:
             ):
                 self._log_stats(cur_iter)
                 self.save_model()
+                training_state.save(self, cfg, cur_iter, "finetune")
 
+        if cfg.PPO.MAX_ITERS > 0:
+            training_state.save(self, cfg, cfg.PPO.MAX_ITERS - 1, "finetune")
         print("Finished Training: {}".format(self.file_prefix))
 
     def train_on_batch(self, cur_iter):

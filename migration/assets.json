@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "repository": "RunyangLi/co-design-of-robots",
+  "release_tag": "loki-epoch191-migration-v1",
+  "scope": {
+    "description": "Source and epoch191 pretrained weights are in Git; these assets restore datasets, all 40 latent clusters and existing experiment results.",
+    "excluded": [
+      "**/step_records/**",
+      "**/data_cache/**",
+      "**/__pycache__/**",
+      "**/*.pyc",
+      "**/*.lock",
+      ".git/"
+    ],
+    "training_status": "Cluster00 completed 1220 updates / 99942400 training steps; other cluster evolution, evaluation and finetuning are not all completed."
+  },
+  "assets": [
+    {
+      "name": "loki-runtime.tar.zst.part000",
+      "bytes": 1992294400,
+      "sha256": "392709bbb80c002c43fc9179dafe1613df32ceceb8934c6d600fab97bbc43c9f"
+    },
+    {
+      "name": "loki-runtime.tar.zst.part001",
+      "bytes": 1992294400,
+      "sha256": "a89506c7b8b958fb82cc505f39d272f665850305a5c31c6cda115bb7b203fddd"
+    },
+    {
+      "name": "loki-runtime.tar.zst.part002",
+      "bytes": 1992294400,
+      "sha256": "1931de14f96bc5e2107bf1b216bb69575239321a655efcae6bc61eec149cfe5c"
+    },
+    {
+      "name": "loki-runtime.tar.zst.part003",
+      "bytes": 1116501757,
+      "sha256": "07c2d123a793bb2e58431d14e2856721610b095539ea7541262c0b4e5bc54ce9"
+    },
+    {
+      "name": "webdataset_official_500k.tar.gz",
+      "bytes": 781498049,
+      "sha256": "eb1d1e6b2e8d5c245e3ea0803cf3ba8c0b4984700e0e1c45ecdf07eefa29b2d4"
+    }
+  ],
+  "archives": [
+    {
+      "format": "gzip-file",
+      "parts": [
+        "webdataset_official_500k.tar.gz"
+      ],
+      "destination": ".",
+      "output": "official_1m_selected_500k.tar",
+      "output_bytes": 10344529920,
+      "output_sha256": "37d81c649d09b8d793fe1511f017a45e27060aaa3156e7892e3f04fb63242a4d"
+    },
+    {
+      "format": "zstd-tar",
+      "parts": [
+        "loki-runtime.tar.zst.part000",
+        "loki-runtime.tar.zst.part001",
+        "loki-runtime.tar.zst.part002",
+        "loki-runtime.tar.zst.part003"
+      ],
+      "destination": "."
+    }
+  ]
+}

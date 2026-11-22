@@ -1,5 +1,8 @@
 # Convergent Functions, Divergent Forms
 
+> **本仓库的 epoch191 迁移包：** 已训练 VAE 位于 [`pretrained/vae_epoch191/`](pretrained/vae_epoch191/)。
+> 完整数据集、40 簇聚类和已有训练结果通过同仓库 Release 分发；下载、校验及新服务器启动步骤见 [`MIGRATION.md`](MIGRATION.md)。
+
 <table width="100%">
 <tr><td align="center">
   <img src="assets/loki_agents.webp" width="100%">

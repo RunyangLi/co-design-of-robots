@@ -30,11 +30,11 @@ from vae.data import VectorDataset
 from tools.pkl_2_vec_new import convert_all_pkl_to_vec
 from tools.util import BINARY_TOKEN, CONTINUOUS_TOKEN, CATEGORY_TOKEN, TOTAL_CATEGORY, THETA_CLASS, PHI_CLASS, JOINTX_CLASS, JOINTY_CLASS
 
-from derl.derl.envs.morphology import SymmetricUnimal
-from derl.derl.utils import xml as xu
-from derl.derl.utils import similarity as simu
+from derl.envs.morphology import SymmetricUnimal
+from derl.utils import xml as xu
+from derl.utils import similarity as simu
 
-from derl.derl.config import cfg as derl_cfg
+from derl.config import cfg as derl_cfg
 
 # from torch.utils import tensorboard
 # from torch.utils.tensorboard import SummaryWriter
@@ -48,6 +48,7 @@ from .model import ActorCritic, Agent
 class LOKI:
     def __init__(self, args, print_model=True):
         self.device = torch.device(cfg.DEVICE)
+        self._reproduction_pool_iteration = 0
 
         self.num_unimals = cfg.LOKI.NUM_WALKER
         print(f"num_unimals: {self.num_unimals}")
@@ -73,7 +74,7 @@ class LOKI:
         print(f"Cluster label: {cfg.LOKI.CLUSTER_LABEL} / {cfg.LOKI.NUM_CLUSTERS}")
 
         # load cluster unimals
-        self.cluster_tar_path = f"../data/latent_cluster{cfg.LOKI.NUM_CLUSTERS}_{cfg.LOKI.CLUSTER_LABEL}.tar"
+        self.cluster_tar_path = os.path.join(cfg.LOKI.CLUSTER_TAR_DIR, f"latent_cluster{cfg.LOKI.NUM_CLUSTERS}_{cfg.LOKI.CLUSTER_LABEL}.tar")
         self.cluster_unimals_pkl_strings = []
         self.cluster_unimals_xml_strings = []
         with tarfile.open(self.cluster_tar_path, "r") as tar:
@@ -206,15 +207,18 @@ class LOKI:
 
 
     def train(self):
+        from reproduction import training_state
         self.save_sampled_agent_seq(0)
         obs = self.envs.reset()
+        training_state.restore_rng_once(self)
         self.buffer.to(self.device)
         self.start = time.time()
         prev_iter = 0
         worst_agent = []
 
-        self.worst_agents_log = defaultdict(list)
-        start_iter = cfg.LOKI.RESUME_ITER+1
+        if not hasattr(self, "worst_agents_log"):
+            self.worst_agents_log = defaultdict(list)
+        start_iter = getattr(self, "_reproduction_start_iter", cfg.LOKI.RESUME_ITER + 1)
         for cur_iter in range(start_iter, cfg.PPO.MAX_ITERS):
             if cfg.LOKI.UPDATE_WALKER and cur_iter >= cfg.LOKI.DROP_WARMUP and cur_iter % cfg.LOKI.DROP_FREQ == 0:
             # if cur_iter == 0 or (cur_iter // cfg.PPO.AGENT_UPDATE_FREQ) % 2 == 1:
@@ -311,7 +315,10 @@ class LOKI:
             ):
                 self._log_stats(cur_iter)
                 self.save_model()
+                training_state.save(self, cfg, cur_iter, "evolution")
 
+        if cfg.PPO.MAX_ITERS > 0:
+            training_state.save(self, cfg, cfg.PPO.MAX_ITERS - 1, "evolution")
         print("Finished Training: {}".format(self.file_prefix))
 
     def train_on_batch(self, cur_iter):
@@ -581,6 +588,7 @@ class LOKI:
     
 
     def update_agents_directory(self, cur_iter, prev_iter, remove_prev=True):
+        self._reproduction_pool_iteration = cur_iter
         # latent_path = os.path.join(cfg.ENV.WALKER_DIR, "latents", str(cur_iter))
         xml_path = os.path.join(cfg.ENV.WALKER_DIR, "xml_step", str(cur_iter))
         pkl_path = os.path.join(cfg.ENV.WALKER_DIR, "unimal_pkl_recons_sample", str(cur_iter))

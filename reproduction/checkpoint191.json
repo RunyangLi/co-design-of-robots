@@ -1,0 +1,203 @@
+{
+  "run_name": "fresh500_official500k_cuda1_20261113T065702Z",
+  "run_directory": "/home/vivian/Desktop/runyangl/loki/vae/checkpoints/fresh500_official500k_cuda1_20261113T065702Z",
+  "selected_human_epoch": 191,
+  "artifacts": {
+    "model.pt": {
+      "path": "/home/vivian/Desktop/runyangl/loki/vae/checkpoints/fresh500_official500k_cuda1_20261113T065702Z/model.pt",
+      "bytes": 1112002,
+      "sha256": "60b2455b5a0c1ee9ccfbfa0ae95db413d7f52600e5ddc4af4382cf8a2fc622cb"
+    },
+    "encoder.pt": {
+      "path": "/home/vivian/Desktop/runyangl/loki/vae/checkpoints/fresh500_official500k_cuda1_20261113T065702Z/encoder.pt",
+      "bytes": 381441,
+      "sha256": "a5fcc5e77acd77e80fe3b8c6c5fca559d4a093e1c34046112a035e38264271a2"
+    },
+    "decoder.pt": {
+      "path": "/home/vivian/Desktop/runyangl/loki/vae/checkpoints/fresh500_official500k_cuda1_20261113T065702Z/decoder.pt",
+      "bytes": 376294,
+      "sha256": "ce51ab427ce5af45915cb8e7d7b4a65cf0944d654bfe51cc80c96b5337ceb1c2"
+    }
+  },
+  "verification": {
+    "tensor_count": 218,
+    "model_equals_step_21010": true,
+    "model_equals_final_best_model_state": true,
+    "step_epoch": 191,
+    "step_iteration_zero_based": 109,
+    "global_optimizer_step": 21010,
+    "recorded_after_optimizer_step": true,
+    "step_checkpoint": "/home/vivian/Desktop/runyangl/loki/vae/checkpoints/fresh500_official500k_cuda1_20261113T065702Z/step_records/checkpoints/step_000021010.pt",
+    "step_checkpoint_sha256": "f62ba30897fe7e30a79ebb136983c2e69a61c421f5a5dc07a40873c38a4577d8",
+    "minimum_validated_reconstruction_epoch": 191,
+    "validation_frequency_human_epochs": "1, 11, ..., 491; every 10 epochs, not every epoch",
+    "encoder_equals_extraction_from_epoch191_model": true,
+    "decoder_equals_extraction_from_epoch191_model": true
+  },
+  "epoch191_metrics": {
+    "segment_epoch": 191,
+    "executed_epoch": 191,
+    "train": {
+      "numerical": 0.007777275226546658,
+      "category": 0.005177086875339349,
+      "binary": 0.0011886600627915727,
+      "depth": 0.0008577653358752529,
+      "reconstruction": 0.015000787526369096,
+      "kl": 1.352171212632921,
+      "total": 0.028522499652698305,
+      "samples": 450000
+    },
+    "beta_used": 0.01,
+    "beta_for_next_epoch": 0.01,
+    "learning_rate": 0.0001,
+    "optimizer_steps": 21010,
+    "samples_seen": 85950000,
+    "validation": {
+      "numerical": 0.006744165769666434,
+      "category": 0.00023501880794297905,
+      "binary": 0.00016864925174042583,
+      "depth": 0.0001437715572078014,
+      "reconstruction": 0.007291605339348316,
+      "samples": 50000
+    }
+  },
+  "data": {
+    "path": "/home/vivian/Desktop/runyangl/webdataset_official_500k.tar",
+    "bytes": 10344529920,
+    "sha256": "37d81c649d09b8d793fe1511f017a45e27060aaa3156e7892e3f04fb63242a4d",
+    "sha256_source": "Completed training/cache/reconstruction records; not rehashed during this inspection",
+    "samples": 500000,
+    "train_samples": 450000,
+    "validation_samples": 50000,
+    "split": "numeric sample key % 10 == 0 for validation; all others train",
+    "seed": 42,
+    "independent_test_set": false,
+    "embedding_row_order": "Source tar/data loader order; ordered keys recorded in data_cache/manifest.json, not numeric sorting",
+    "ordered_keys_sha256": "1fae5cb36be797288dd119a6d66f421fa44244e07b6be08d3fa6be0af639b3b8"
+  },
+  "architecture": {
+    "n_layer": 4,
+    "n_head": 4,
+    "h_dim": 32,
+    "d_depth": 32,
+    "factor": 8,
+    "attention_dropout": 0.0,
+    "ffn_dropout": 0.0,
+    "latent_tokens": 11,
+    "latent_dimension_per_token": 32
+  },
+  "training": {
+    "from_random_initialization": true,
+    "epochs_completed": 500,
+    "batch_size": 4096,
+    "optimizer": "Adam",
+    "learning_rate_at_epoch191": 0.0001,
+    "weight_decay": 1e-05,
+    "beta_at_epoch191": 0.01,
+    "min_beta": 1e-05,
+    "max_beta": 0.01,
+    "lambd": 0.7,
+    "seed": 42,
+    "last_training_state_args": {
+      "wds": true,
+      "save_latent": false,
+      "gpu": 0,
+      "max_beta": 0.01,
+      "min_beta": 1e-05,
+      "lambd": 0.7,
+      "save_data": false,
+      "batch_size": 4096,
+      "epochs": 500,
+      "lr": 0.0001,
+      "wd": 1e-05,
+      "attention_dropout": 0.0,
+      "ffn_dropout": 0.0,
+      "seed": 42,
+      "data_dir": "output",
+      "data_path": "/home/vivian/Desktop/runyangl/loki/../webdataset_official_500k.tar",
+      "data_cache": "/home/vivian/Desktop/runyangl/loki/vae/checkpoints/fresh500_official500k_cuda1_20261113T065702Z/data_cache",
+      "ckpt_dir": "fresh500_official500k_cuda1_20261113T065702Z",
+      "init_weights": null,
+      "resume_checkpoint": "/home/vivian/Desktop/runyangl/loki/run_logs/vae_training/fresh500_official500k_cuda1_20261113T065702Z/cache_optimization_cutover/epoch_77_training_state.pt",
+      "save_training_state": true,
+      "epoch_offset": 0,
+      "step_record_dir": "/home/vivian/Desktop/runyangl/loki/vae/checkpoints/fresh500_official500k_cuda1_20261113T065702Z/step_records",
+      "min_free_gb": 20.0,
+      "n_head": 4,
+      "factor": 8,
+      "n_layer": 4,
+      "d_depth": 32,
+      "h_dim": 32,
+      "device": "cuda:0"
+    }
+  },
+  "existing_embeddings": {
+    "train_z.npy": {
+      "path": "/home/vivian/Desktop/runyangl/loki/vae/checkpoints/fresh500_official500k_cuda1_20261113T065702Z/train_z.npy",
+      "shape": [
+        450000,
+        11,
+        32
+      ],
+      "dtype": "float32",
+      "all_finite_verified": true,
+      "bytes": 633600128
+    },
+    "train_z_mu.npy": {
+      "path": "/home/vivian/Desktop/runyangl/loki/vae/checkpoints/fresh500_official500k_cuda1_20261113T065702Z/train_z_mu.npy",
+      "shape": [
+        450000,
+        11,
+        32
+      ],
+      "dtype": "float32",
+      "all_finite_verified": true,
+      "bytes": 633600128
+    },
+    "train_z_sigma.npy": {
+      "path": "/home/vivian/Desktop/runyangl/loki/vae/checkpoints/fresh500_official500k_cuda1_20261113T065702Z/train_z_sigma.npy",
+      "shape": [
+        450000,
+        11,
+        32
+      ],
+      "dtype": "float32",
+      "all_finite_verified": true,
+      "bytes": 633600128
+    }
+  },
+  "reconstruction_audit": {
+    "manifest": "/home/vivian/Desktop/runyangl/loki/vae/checkpoints/fresh500_official500k_cuda1_20261113T065702Z/reconstruction_test_10/manifest.json",
+    "configuration": {
+      "version": "official-validation-reconstruction-v1",
+      "checkpoint": "/home/vivian/Desktop/runyangl/loki/vae/checkpoints/fresh500_official500k_cuda1_20261113T065702Z/model.pt",
+      "checkpoint_sha256": "60b2455b5a0c1ee9ccfbfa0ae95db413d7f52600e5ddc4af4382cf8a2fc622cb",
+      "data_path": "/home/vivian/Desktop/runyangl/webdataset_official_500k.tar",
+      "archive_bytes": 10344529920,
+      "archive_sha256": "37d81c649d09b8d793fe1511f017a45e27060aaa3156e7892e3f04fb63242a4d",
+      "seed": 42,
+      "num_samples": 10,
+      "model": {
+        "n_layer": 4,
+        "n_head": 4,
+        "h_dim": 32,
+        "d_depth": 32,
+        "factor": 8
+      },
+      "split_note": "Official key%10==0 validation holdout, used for model selection; NOT an independent test set.",
+      "reconstruction_action": "one fixed-seed posterior sample per selected body; no best-of-N selection",
+      "decoder_rules": "official continuous outputs; category/depth argmax; binary logit>0; validate predicted tokens without groundtruth depth"
+    },
+    "samples": 10,
+    "valid_outputs": 10,
+    "invalid_outputs": 0,
+    "no_invalid_sample_replacement": true,
+    "all_xml_compilation_passed": true,
+    "all_official_roundtrip_converter_passed": true,
+    "official_roundtrip_encoded_mask_max_abs_error": 0.0,
+    "no_physics_stability_claim": true,
+    "gallery": "/home/vivian/Desktop/runyangl/loki/vae/checkpoints/fresh500_official500k_cuda1_20261113T065702Z/reconstruction_test_10/comparison_grid.png",
+    "html": "/home/vivian/Desktop/runyangl/loki/vae/checkpoints/fresh500_official500k_cuda1_20261113T065702Z/reconstruction_test_10/index.html",
+    "wall_seconds": 72.53253789478913
+  }
+}

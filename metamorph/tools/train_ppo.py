@@ -94,6 +94,7 @@ def cleanup_tensorboard():
 def parse_args():
     """Parses the arguments."""
     parser = argparse.ArgumentParser(description="Train a RL agent")
+    parser.add_argument('--resume-state', default='', help='Full PPO state path, or auto')
     parser.add_argument(
         "--cfg", dest="cfg_file", help="Config file", required=True, type=str
     )
@@ -109,7 +110,7 @@ def parse_args():
     return parser.parse_args()
 
 
-def ppo_train():
+def ppo_train(args=None):
     su.set_seed(cfg.RNG_SEED)
     # Configure the CUDNN backend
     if torch.cuda.is_available():
@@ -118,6 +119,9 @@ def ppo_train():
 
     torch.set_num_threads(1)
     PPOTrainer = PPO()
+    from reproduction import training_state
+    state = training_state.load_requested(args.resume_state if args else '', cfg, "finetune")
+    training_state.restore(PPOTrainer, state)
     PPOTrainer.train()
     hparams = get_hparams()
     PPOTrainer.save_rewards(hparams=hparams)
@@ -135,12 +139,14 @@ def main():
     # Set cfg options which are inferred
     set_cfg_options()
     os.makedirs(cfg.OUT_DIR, exist_ok=True)
+    from reproduction.startup_options import apply_startup_options
+    apply_startup_options(cfg.OUT_DIR)
 
     wandb.init(project="LOKI", name=cfg.OUT_DIR)
 
     # Save the config
     dump_cfg()
-    ppo_train()
+    ppo_train(args)
 
 
 if __name__ == "__main__":
