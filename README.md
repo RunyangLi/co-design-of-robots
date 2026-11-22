@@ -35,6 +35,8 @@ Using the UNIMAL design space and a flat-terrain locomotion task, <strong>LOKI</
 Overall, our approach produces designs that are both diverse and adaptable, with substantially greater sample efficiency than existing co-design methods.
 
 ## Installation
+For **ASU Sol**, use the cluster Mamba module and the CPU setup job described in [SERVER_SETUP.md](SERVER_SETUP.md). The commands below are the original general workstation setup.
+
 Download [Mujoco](https://mujoco.org/) from the official website and also obtain the license key. Unzip the downloaded mujoco210 directory into `~/.mujoco/mujoco210`. Update `bashrc`/`zshrc` by adding the following line and source it:
 ```bash
 export LD_LIBRARY_PATH="~/.mujoco/mujoco210/bin:$LD_LIBRARY_PATH"

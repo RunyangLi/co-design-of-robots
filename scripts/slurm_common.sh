@@ -58,7 +58,7 @@ loki_job_init() {
     fi
     local loki_env_file="${LOKI_ENV_FILE:-${LOKI_ENV_PREFIX:-$LOKI_WORK_ROOT/envs/loki}/etc/loki/env.sh}"
     if [[ -f "$loki_env_file" ]]; then
-        # Conda activation scripts are not uniformly compatible with nounset.
+        # Environment activation hooks are not uniformly compatible with nounset.
         set +u
         source "$LOKI_REPO/scripts/activate_loki_env.sh" --env-file "$loki_env_file" || return
         set -u
@@ -66,9 +66,9 @@ loki_job_init() {
     elif [[ -n "${LOKI_PYTHON:-}" ]]; then
         LOKI_JOB_PYTHON="$LOKI_PYTHON"
     else
-        loki_fail "Environment file missing: $loki_env_file. Run scripts/setup_server_env.sh first, or set LOKI_ENV_FILE/LOKI_PYTHON."; return 2
+        loki_fail "Environment file missing: $loki_env_file. Submit sbatch submit_setup.sh first, or set LOKI_ENV_FILE/LOKI_PYTHON."; return 2
     fi
-    # Restore the allocation's mask exactly, even if an old Conda env has GPU variables.
+    # Restore the allocation's mask exactly, even if old activation hooks have GPU variables.
     if [[ "$loki_cvd_set" == x ]]; then
         export CUDA_VISIBLE_DEVICES="$loki_cvd_value"
     else

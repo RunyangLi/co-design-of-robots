@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# User-space Linux x86_64 environment; never requests a GPU or imports mujoco_py.
+# ASU Sol user-space environment; never requests a GPU or imports mujoco_py.
+# Site instructions: https://docs.rc.asu.edu/mamba/
 set -euo pipefail
 
 usage() {
@@ -7,23 +8,25 @@ usage() {
 Usage: bash scripts/setup_server_env.sh [options]
 
 Install the Loki Python 3.8 / Torch 2.4.1 cu124 / MuJoCo 2.1 environment.
-No sudo, module names, CUDA toolkit installation, or GPU checks are used.
+Run inside an allocated CPU job: sbatch submit_setup.sh
+Uses ASU Sol's module load mamba/latest and source activate PREFIX.
+No sudo, private manager installation, CUDA toolkit install, or GPU check.
 This installs packages but does not compile/import mujoco_py or run simulation.
 
   --work-dir DIR       Scratch workspace (LOKI_WORK_DIR, SCRATCH/loki,
                        then /scratch/$USER/loki; no automatic home fallback)
-  --prefix DIR         Conda environment (LOKI_ENV_PREFIX or WORK/envs/loki)
+  --prefix DIR         Mamba environment (LOKI_ENV_PREFIX or WORK/envs/loki)
   --native-dir DIR     Native files (LOKI_NATIVE_DIR or PREFIX/share/loki-native)
   --env-file FILE      Generated source file (LOKI_ENV_FILE or PREFIX/etc/loki/env.sh)
-  --conda-exe FILE     Existing conda executable; otherwise discover it
-  --bootstrap-conda    If conda is absent, install pinned official Miniforge in
-                       WORK/bootstrap/miniforge3 (no conda init / shell edits)
+  --mamba-exe FILE     Existing mamba executable (MAMBA_EXE or PATH);
+                       otherwise load the site module mamba/latest
   --requirements FILE Override migration/server-runtime-requirements.txt
   --dry-run           Print the plan; no writes, installs, downloads, or imports
   -h, --help          Show help
 
 Example:
-  bash scripts/setup_server_env.sh --work-dir /scratch/$USER/loki --bootstrap-conda
+  bash scripts/setup_server_env.sh --dry-run --work-dir /scratch/$USER/loki
+  sbatch submit_setup.sh
   source scripts/activate_loki_env.sh --work-dir /scratch/$USER/loki
 
 Explicit paths take precedence over environment variables. Re-running installs
@@ -44,11 +47,10 @@ work_dir=${work_dir:-/scratch/${USER:-$(id -un)}/loki}
 prefix=${LOKI_ENV_PREFIX:-}
 native_dir=${LOKI_NATIVE_DIR:-}
 env_file=${LOKI_ENV_FILE:-}
-conda_exe=${CONDA_EXE:-}
+mamba_exe=${MAMBA_EXE:-}
 requirements=$repo_dir/migration/server-runtime-requirements.txt
 dry_run=0
-bootstrap=0
-conda_explicit=0
+mamba_explicit=0
 prefix_explicit=0
 native_explicit=0
 env_file_explicit=0
@@ -58,9 +60,10 @@ while (($#)); do
         --prefix) need_arg "$@"; prefix=$2; prefix_explicit=1; shift 2 ;;
         --native-dir) need_arg "$@"; native_dir=$2; native_explicit=1; shift 2 ;;
         --env-file) need_arg "$@"; env_file=$2; env_file_explicit=1; shift 2 ;;
-        --conda-exe) need_arg "$@"; conda_exe=$2; conda_explicit=1; shift 2 ;;
+        --mamba-exe) need_arg "$@"; mamba_exe=$2; mamba_explicit=1; shift 2 ;;
         --requirements) need_arg "$@"; requirements=$2; shift 2 ;;
-        --bootstrap-conda) bootstrap=1; shift ;;
+        --conda-exe|--bootstrap-conda)
+            die "$1 was removed for ASU Sol. Use site Mamba (module load mamba/latest), optionally --mamba-exe /path/to/mamba; submit installation with sbatch submit_setup.sh." ;;
         --dry-run) dry_run=1; shift ;;
         -h|--help) usage; exit 0 ;;
         *) die "Unknown option: $1 (see --help)" ;;
@@ -82,28 +85,18 @@ for path in "$work_dir" "$prefix" "$native_dir" "$env_file"; do
 done
 [[ -f $requirements ]] || die "Requirements not found: $requirements"
 
-# Discover executable paths, without sourcing site configuration or guessing modules.
-if [[ -n $conda_exe && ! -x $conda_exe ]]; then
-    if ((conda_explicit)); then die "Not an executable: $conda_exe"; fi
-    conda_exe=
-fi
-if [[ -z $conda_exe ]]; then
-    candidates=("$work_dir/bootstrap/miniforge3/bin/conda")
-    if command -v conda >/dev/null 2>&1; then
-        found_conda=$(type -P conda || true)
-        [[ -z $found_conda ]] || candidates+=("$found_conda")
+# Discovery never loads modules. Actual site activation happens after --dry-run.
+if [[ -n $mamba_exe && ! -x $mamba_exe ]]; then
+    resolved_mamba=$(type -P -- "$mamba_exe" || true)
+    if [[ -n $resolved_mamba ]]; then mamba_exe=$resolved_mamba
+    elif ((mamba_explicit)); then die "Not an executable: $mamba_exe"
+    else mamba_exe=
     fi
-    for conda_root in "${CONDA_PREFIX:-}" "$HOME/miniforge3" "$HOME/miniconda3" "$HOME/anaconda3" "$HOME/mambaforge"; do
-        [[ -z $conda_root ]] || candidates+=("$conda_root/bin/conda" "$conda_root/condabin/conda")
-    done
-    for candidate in "${candidates[@]}"; do
-        if [[ -x $candidate ]]; then conda_exe=$candidate; break; fi
-    done
 fi
-bootstrap_prefix=$work_dir/bootstrap/miniforge3
-miniforge_url=https://github.com/conda-forge/miniforge/releases/download/24.7.1-2/Miniforge3-24.7.1-2-Linux-x86_64.sh
-# Official accompanying .sha256 asset (conda-forge/miniforge release 24.7.1-2).
-miniforge_sha=636f7faca2d51ee42b4640ce160c751a46d57621ef4bf14378704c87c5db4fe3
+if [[ -z $mamba_exe ]]; then mamba_exe=$(type -P mamba || true); fi
+mamba_module=mamba/latest
+load_site_module=0
+if [[ -z $mamba_exe || -z $(type -P activate || true) ]]; then load_site_module=1; fi
 mujoco_url=https://github.com/google-deepmind/mujoco/releases/download/2.1.0/mujoco210-linux-x86_64.tar.gz
 # Official accompanying .sha256 asset (google-deepmind/mujoco release 2.1.0).
 mujoco_sha=a436ca2f4144c38b837205635bbd60ffe1162d5b44c87df22232795978d7d012
@@ -113,25 +106,18 @@ mujoco_archive=$native_dir/downloads/mujoco210-linux-x86_64.tar.gz
 # Mesa 25.1 removed OSMesa. 25.0.5 contains the CPU-renderer library/headers.
 # Names/versions checked against conda-forge's official package metadata.
 # libgl-devel is separate: mesalib provides OSMesa, not the GLVND GL link target.
-conda_packages=(python=3.8.20 pip=24.0 wheel=0.43.0
+mamba_packages=(python=3.8.20 pip=24.0 wheel=0.43.0
     mesalib=25.0.5 glew=2.2.0 libglvnd=1.7.0 libgl-devel=1.7.0 glfw=3.4
     patchelf=0.17.2 gcc_linux-64=12.4.0 gxx_linux-64=12.4.0 pkg-config)
 printf 'Loki server environment plan:\n  work=%s\n  prefix=%s\n  native=%s\n  env_file=%s\n' \
     "$work_dir" "$prefix" "$native_dir" "$env_file"
-if [[ -z $conda_exe ]]; then
-    if ((bootstrap)); then
-        conda_exe=$bootstrap_prefix/bin/conda
-        printf '  Bootstrap official Miniforge 24.7.1-2: %s\n  SHA256: %s\n' "$miniforge_url" "$miniforge_sha"
-    elif ((dry_run)); then
-        conda_exe='<conda-executable>'
-        printf '  Conda absent: rerun with --bootstrap-conda or --conda-exe /path/to/conda.\n'
-    else
-        die "Conda not found. Run: bash '$script_dir/setup_server_env.sh' --work-dir '$work_dir' --bootstrap-conda ; or supply --conda-exe /path/to/conda"
-    fi
+if ((load_site_module)); then
+    printf '  Would load site manager: module load %s\n' "$mamba_module"
 fi
-conda_action=create
-[[ ! -d $prefix/conda-meta ]] || conda_action=install
-show_cmd "$conda_exe" "$conda_action" --yes --prefix "$prefix" --override-channels --channel conda-forge --strict-channel-priority "${conda_packages[@]}"
+mamba_action=create
+[[ ! -d $prefix/conda-meta ]] || mamba_action=install
+show_cmd "${mamba_exe:-mamba}" "$mamba_action" --yes --prefix "$prefix" --override-channels --channel conda-forge --strict-channel-priority "${mamba_packages[@]}"
+printf '  Activate user environment: source activate %q (preserve Slurm CUDA_VISIBLE_DEVICES)\n' "$prefix"
 printf '  Validate/download official MuJoCo archive: %s\n  SHA256: %s\n' "$mujoco_url" "$mujoco_sha"
 printf '  Safely extract only mujoco210/ into %s (never replace an incompatible tree).\n' "$native_dir"
 printf '  Check OSMesa/GL/GLEW headers and libraries, then write %s.\n' "$env_file"
@@ -144,11 +130,40 @@ if ((dry_run)); then
     exit 0
 fi
 
+node_name=$(hostname -s)
+if [[ $node_name == sol-login* && -z ${SLURM_JOB_ID:-} ]]; then
+    die 'Do not install packages on Sol login nodes. From the repository run: sbatch submit_setup.sh (CPU job); or use an allocated interactive CPU shell.'
+fi
+# Save Slurm visibility before loading the site manager; restore even on errors.
+original_cvd_set=${CUDA_VISIBLE_DEVICES+x}
+original_cvd=${CUDA_VISIBLE_DEVICES-}
+restore_cvd() {
+    if [[ $original_cvd_set == x ]]; then export CUDA_VISIBLE_DEVICES=$original_cvd
+    else unset CUDA_VISIBLE_DEVICES
+    fi
+}
+trap restore_cvd EXIT
+if ((load_site_module)); then
+    if command -v module >/dev/null 2>&1; then
+        run module load "$mamba_module"
+    elif [[ -n $mamba_exe && -f $(dirname -- "$mamba_exe")/activate ]]; then
+        # Explicit/site mamba installation with its companion activate script.
+        export PATH="$(dirname -- "$mamba_exe"):$PATH"
+    else
+        die 'Site module command unavailable. Run sbatch submit_setup.sh from a Sol shell; use module load mamba/latest there, or supply --mamba-exe /path/to/mamba with a companion activate script.'
+    fi
+    if ((!mamba_explicit)); then mamba_exe=$(type -P mamba || true); fi
+fi
+[[ -n $mamba_exe && -x $mamba_exe ]] || die 'Mamba not found after module load mamba/latest; check the ASU module environment.'
+[[ -n $(type -P activate || true) ]] || die 'source activate is unavailable after loading Mamba; use the ASU site module in an allocated CPU job.'
+mamba_exe=$(absolute "$mamba_exe")
+manager_prefix=$(absolute "$(dirname -- "$mamba_exe")/..")
+[[ $prefix != "$manager_prefix" ]] || die 'Refusing to install into the manager/base prefix; choose your scratch user environment.'
 command -v curl >/dev/null || die 'curl is required for verified HTTPS downloads.'
 command -v sha256sum >/dev/null || die 'sha256sum is required.'
 if [[ -e $prefix && ! -d $prefix/conda-meta ]]; then
-    # A present, empty directory is acceptable to conda create.
-    [[ -d $prefix && -z $(ls -A -- "$prefix") ]] || die "Existing non-conda prefix: $prefix"
+    # Mamba uses the conda-meta on-disk format; no conda command is invoked.
+    [[ -d $prefix && -z $(ls -A -- "$prefix") ]] || die "Existing non-environment prefix: $prefix"
 fi
 if [[ -x $prefix/bin/python ]]; then
     [[ $("$prefix/bin/python" -c 'import sys; print("%d.%d" % sys.version_info[:2])') == 3.8 ]] \
@@ -175,15 +190,22 @@ download_checked() {
     actual=$(sha256sum -- "$destination"); actual=${actual%% *}
     [[ $actual == "$expected" ]] || die "SHA256 mismatch in existing download: $destination (preserved; inspect it manually)"
 }
-if [[ ! -x $conda_exe ]]; then
-    ((bootstrap)) || die "Conda vanished: $conda_exe"
-    [[ ! -e $bootstrap_prefix ]] || die "Incomplete existing bootstrap prefix: $bootstrap_prefix (preserved)"
-    mkdir -p -- "$work_dir/bootstrap"
-    installer=$work_dir/bootstrap/Miniforge3-24.7.1-2-Linux-x86_64.sh
-    download_checked "$miniforge_url" "$installer" "$miniforge_sha"
-    run bash "$installer" -b -p "$bootstrap_prefix"
-fi
-run "$conda_exe" "$conda_action" --yes --prefix "$prefix" --override-channels --channel conda-forge --strict-channel-priority "${conda_packages[@]}"
+run "$mamba_exe" "$mamba_action" --yes --prefix "$prefix" --override-channels --channel conda-forge --strict-channel-priority "${mamba_packages[@]}"
+# The site's supported activation method; never conda/mamba activate or init.
+# shellcheck disable=SC1091
+activation_nounset=0
+[[ $- != *u* ]] || activation_nounset=1
+activation_status=0
+set +u
+source activate "$prefix" || activation_status=$?
+if ((activation_nounset)); then set -u; else set +u; fi
+restore_cvd
+((activation_status == 0)) || die 'source activate failed; user environment was not activated.'
+[[ -n ${CONDA_PREFIX:-} && $(absolute "$CONDA_PREFIX") == "$prefix" ]] || die 'source activate did not select the requested user prefix.'
+export PYTHONNOUSERSITE=1
+# Keep pip in this environment even if the login shell had custom pip settings.
+export PIP_USER=false PIP_CONFIG_FILE=/dev/null
+unset PIP_PREFIX PIP_TARGET
 mkdir -p -- "$native_dir/downloads"
 
 if [[ ! -e $mujoco_dir ]]; then
@@ -253,17 +275,63 @@ for required in "$mujoco_dir/bin/libmujoco210.so" "$mujoco_dir/bin/libglewosmesa
     [[ -f $required ]] || die "Native dependency missing: $required"
 done
 
-# No conda shell hook needed at runtime; export the complete user-space toolchain.
-# This also avoids importing environment variables saved by unrelated conda envs.
+# Generated activation remains usable after a Slurm wrapper's module purge.
 mkdir -p -- "$(dirname -- "$env_file")"
 env_tmp=$env_file.partial.$$
 {
     printf '# Generated by Loki setup_server_env.sh; source this Bash file.\n'
+    printf '# ASU Sol site manager: module load mamba/latest; source activate PREFIX.\n'
+    printf '_loki_activate_site_mamba() {\n'
+    printf '    local _loki_prefix=%q _loki_mamba=%q _loki_module=%q\n' "$prefix" "$mamba_exe" "$mamba_module"
+    cat <<'EOF'
+    local _loki_cvd_set=${CUDA_VISIBLE_DEVICES+x} _loki_cvd=${CUDA_VISIBLE_DEVICES-}
+    local _loki_status=0 _loki_nounset=0
+    [[ $- != *u* ]] || _loki_nounset=1
+    # Site/compiler activation hooks may reference optional unset variables.
+    set +u
+    if command -v module >/dev/null 2>&1; then
+        module load "$_loki_module" || _loki_status=$?
+    elif [[ -x $_loki_mamba && -f ${_loki_mamba%/*}/activate ]]; then
+        export PATH="${_loki_mamba%/*}:$PATH"
+    else
+        printf 'Loki: site module unavailable; load mamba/latest in the Sol job shell.\n' >&2
+        _loki_status=1
+    fi
+    if ((_loki_status == 0)); then
+        if [[ -n $(type -P activate || true) ]]; then
+            # shellcheck disable=SC1091
+            source activate "$_loki_prefix" || _loki_status=$?
+        else
+            printf 'Loki: source activate unavailable after loading Mamba.\n' >&2
+            _loki_status=1
+        fi
+    fi
+    if [[ $_loki_cvd_set == x ]]; then export CUDA_VISIBLE_DEVICES=$_loki_cvd
+    else unset CUDA_VISIBLE_DEVICES
+    fi
+    if ((_loki_nounset)); then set -u; else set +u; fi
+    if ((_loki_status == 0)) && [[ -z ${CONDA_PREFIX:-} || $(readlink -m -- "$CONDA_PREFIX") != "$_loki_prefix" ]]; then
+        printf 'Loki: source activate did not select the requested user prefix.\n' >&2
+        _loki_status=1
+    fi
+    return "$_loki_status"
+}
+if _loki_activate_site_mamba; then
+    unset -f _loki_activate_site_mamba
+else
+    unset -f _loki_activate_site_mamba
+    return 1 2>/dev/null || exit 1
+fi
+EOF
     printf 'export LOKI_WORK_DIR=%q\n' "$work_dir"
     printf 'export LOKI_ENV_PREFIX=%q\n' "$prefix"
     printf 'export LOKI_NATIVE_DIR=%q\n' "$native_dir"
     printf 'export LOKI_ENV_FILE=%q\n' "$env_file"
     printf 'export LOKI_PYTHON=%q\n' "$prefix/bin/python"
+    printf 'export LOKI_ENV_MANAGER=mamba\n'
+    printf 'export LOKI_MAMBA_MODULE=%q\n' "$mamba_module"
+    printf 'export LOKI_MAMBA_EXE=%q\n' "$mamba_exe"
+    printf 'export LOKI_ENV_ACTIVATION=%q\n' 'source activate'
     printf 'export MUJOCO_PY_MUJOCO_PATH=%q\n' "$mujoco_dir"
     cat <<'EOF'
 export PATH="$LOKI_ENV_PREFIX/bin:$PATH"
@@ -281,13 +349,14 @@ export LIBGL_ALWAYS_SOFTWARE=1
 export LP_NUM_THREADS="${LOKI_RENDER_THREADS:-1}"
 export PIP_CACHE_DIR="$LOKI_WORK_DIR/cache/pip"
 export TMPDIR="$LOKI_WORK_DIR/tmp"
+export PYTHONNOUSERSITE=1
 EOF
 } > "$env_tmp"
 chmod 644 -- "$env_tmp"
 mv -- "$env_tmp" "$env_file"
 # shellcheck disable=SC1090
 source "$env_file"
-[[ -x $CC && -x $CXX ]] || die 'Conda compiler wrappers missing.'
+[[ -x $CC && -x $CXX ]] || die 'Mamba-installed compiler wrappers missing.'
 run "$LOKI_PYTHON" -m pip install --index-url https://pypi.org/simple setuptools==65.7.0 Cython==0.29.37
 run "$LOKI_PYTHON" -m pip install --index-url https://pypi.org/simple --requirement "$requirements"
 run "$LOKI_PYTHON" -m pip install --index-url https://download.pytorch.org/whl/cu124 torch==2.4.1+cu124 torchvision==0.19.1+cu124 torchaudio==2.4.1+cu124
@@ -308,7 +377,9 @@ data = {"created_unix": time.time(), "python": sys.version, "packages": actual,
         "official_mujoco_archive_sha256": archive_sha,
         "mujoco_tree_validation": "mjVERSION_HEADER=210 and native libraries present; existing trees are not rehashed",
         "runtime_compile_and_simulation_tested": False, "gpu_queried_or_used": False,
-        "env_file": os.environ["LOKI_ENV_FILE"]}
+        "env_file": os.environ["LOKI_ENV_FILE"], "environment_manager": "mamba",
+        "manager_executable": os.environ["LOKI_MAMBA_EXE"],
+        "site_module": os.environ["LOKI_MAMBA_MODULE"], "activation": "source activate PREFIX"}
 Path(out).parent.mkdir(parents=True, exist_ok=True)
 Path(out).write_text(json.dumps(data, indent=2) + "\n")
 PY

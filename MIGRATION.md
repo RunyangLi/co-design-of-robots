@@ -47,6 +47,8 @@ VAE `model.pt` 的 SHA-256 应为：
 
 ## 2. 在新机器准备运行环境
 
+**ASU Sol 请使用 [SERVER_SETUP.md](SERVER_SETUP.md) 中的集群 Mamba 和 `sbatch submit_setup.sh`，安装也需要 CPU 计算节点。以下 Conda 命令是其他服务器的通用示例。**
+
 推荐使用 `migration/environment.lock.yaml`，它记录当前训练环境的包版本，并给 PyTorch CUDA 12.4 包配置下载索引。这是**包版本快照，尚未在新服务器验证**；根目录的 `environment.yaml` 保留原项目较宽泛的依赖声明。
 
 需要在新服务器自行准备兼容的 Linux、NVIDIA 驱动、**MuJoCo 2.1 (`mujoco210`)**、编译器及无显示器渲染用的 OSMesa/OpenGL 系统库。Python环境包含 `mujoco-py`、`cython<3` 和 PyTorch/CUDA 依赖，但原生库不会随代码或权重自动安装；现代 `mujoco` Python 包也不能替代源码使用的 `mujoco_py` 接口。

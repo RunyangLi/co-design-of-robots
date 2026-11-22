@@ -29,16 +29,31 @@ python3 scripts/download_migration_assets.py \
   --only webdataset_official_500k.tar.gz --extract
 ```
 
-## 2. 安装环境（不申请 GPU）
+## 2. 使用集群 Mamba 安装环境（只申请 CPU）
 
-先预览安装操作，再执行安装：
+Sol 官方提供的是 Mamba 模块。加载和查看版本本身不需要 GPU：
 
 ```bash
-bash scripts/setup_server_env.sh --work-dir "$LOKI_WORK_DIR" --dry-run
-bash scripts/setup_server_env.sh --work-dir "$LOKI_WORK_DIR"
+module load mamba/latest
+mamba --version
 ```
 
-安装脚本支持 `--conda-exe` 指定现有 Conda、`--prefix` 指定 Python 环境、`--native-dir` 指定原生库位置，以及 `--env-file` 指定生成的环境文件。如果服务器没有 Conda，可增加 `--bootstrap-conda` 在工作区安装固定版本的 Miniforge。其他选项见：
+ASU 要求包安装也在计算节点上执行，不能在 `sol-login01` 直接运行安装器。先预览，再提交 CPU 安装作业：
+
+```bash
+bash submit_setup.sh --dry-run
+sbatch submit_setup.sh
+```
+
+`submit_setup.sh` 默认申请 `htc/public`、4 个 CPU、16G 内存、4 小时，不申请 GPU。它会加载 `mamba/latest`，调用安装器，并使用官方要求的 `source activate <环境路径>`。无需自行安装 Conda、Miniforge 或运行 `conda init`。环境安装成功后再提交聚类。
+
+安装脚本支持 `--mamba-exe` 指定 Mamba 可执行文件、`--prefix` 指定私有 Python 环境、`--native-dir` 指定原生库位置，以及 `--env-file` 指定生成的环境文件。例如：
+
+```bash
+sbatch submit_setup.sh --prefix "$LOKI_WORK_DIR/envs/custom_loki"
+```
+
+自定义环境前缀时，后续提交前设置对应的 `LOKI_ENV_FILE`。安装器也可在已经分配的 CPU 作业内直接运行。旧的 `--conda-exe` 和 `--bootstrap-conda` 选项不再使用。其他选项见：
 
 ```bash
 bash scripts/setup_server_env.sh --help
@@ -51,7 +66,7 @@ source scripts/activate_loki_env.sh \
   --env-file "$LOKI_WORK_DIR/envs/loki/etc/loki/env.sh"
 ```
 
-环境脚本配置 `LOKI_PYTHON`、MuJoCo 和动态库路径，不设置 GPU 编号。`MUJOCO_PY_FORCE_CPU=1` 选择 CPU/OSMesa 仿真扩展，不会把 PPO 策略计算改到 CPU。Slurm 提交脚本会自动查找上述默认环境文件。使用自定义环境文件时，先导出：
+环境脚本会加载 Mamba 模块并用 `source activate` 激活私有环境，然后配置 `LOKI_PYTHON`、MuJoCo 和动态库路径，并保留调度器分配的 GPU 可见性。`MUJOCO_PY_FORCE_CPU=1` 选择 CPU/OSMesa 仿真扩展，不会把 PPO 策略计算改到 CPU。Slurm 提交脚本会自动查找上述默认环境文件。使用自定义环境文件时，先导出：
 
 ```bash
 export LOKI_ENV_FILE=/absolute/path/to/env.sh
@@ -135,6 +150,6 @@ sbatch submit_rl.sh
 
 本次仅执行 Python 编译/AST、Shell 语法、CLI help 和 dry-run 检查，没有申请或使用 GPU，没有运行数据集聚类、训练、MuJoCo reset/step、环境安装或首次扩展编译。
 
-仍需在目标服务器实际确认：Conda 依赖求解与下载、原生库加载和首次编译、Slurm 资源匹配、多卡实际吞吐、仿真运行及长期 checkpoint 续跑。安装或计算节点报告的错误应保留日志定位，不能根据静态检查宣称这些已经通过。
+仍需在目标服务器实际确认：Mamba 依赖求解与下载、原生库加载和首次编译、Slurm 资源匹配、多卡实际吞吐、仿真运行及长期 checkpoint 续跑。安装或计算节点报告的错误应保留日志定位，不能根据静态检查宣称这些已经通过。
 
-参考：[Sol 资源申请](https://docs.rc.asu.edu/requesting-resources/)、[MuJoCo 2.1.0](https://github.com/google-deepmind/mujoco/releases/tag/2.1.0)、[mujoco-py](https://github.com/openai/mujoco-py)。
+参考：[ASU Mamba 环境](https://docs.rc.asu.edu/mamba/)、[ASU 安装要求](https://docs.rc.asu.edu/python-common-issues/)、[Sol 资源申请](https://docs.rc.asu.edu/requesting-resources/)、[MuJoCo 2.1.0](https://github.com/google-deepmind/mujoco/releases/tag/2.1.0)、[mujoco-py](https://github.com/openai/mujoco-py)。
