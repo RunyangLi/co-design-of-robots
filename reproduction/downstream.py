@@ -16,7 +16,7 @@ import sys
 import time
 
 REPO = Path(__file__).resolve().parents[1]
-PYTHON = "/home/vivian/miniconda3/envs/loki/bin/python"
+PYTHON = os.environ.get("LOKI_PYTHON") or sys.executable
 TASK_STEPS = {"obstacle": 5000000, "many_obstacle": 5000000,
               "patrol": 5000000, "incline": 5000000, "push_box_incline": 5000000,
               "bump": 15000000, "manipulation_ball": 20000000, "exploration": 20000000}
@@ -32,17 +32,43 @@ def atomic_json(path, value):
 
 
 def environment(gpu=1):
-    prefix = Path(PYTHON).parents[1]
-    native = prefix / "share/loki-native"
-    return {"PATH": str(prefix / "bin") + os.pathsep + os.environ.get("PATH", ""),
-            "PYTHONPATH": os.pathsep.join(map(str, [REPO, REPO / "metamorph", REPO / "derl"])),
-            "CUDA_VISIBLE_DEVICES": str(gpu), "CUDA_DEVICE_ORDER": "PCI_BUS_ID",
-            "MUJOCO_PY_MUJOCO_PATH": str(native / "mujoco210"), "MUJOCO_PY_FORCE_CPU": "1",
-            "LD_LIBRARY_PATH": os.pathsep.join(map(str, [native / "mujoco210/bin",
-                native / "osmesa/usr/lib/x86_64-linux-gnu", prefix / "lib"])),
-            "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "MKL_NUM_THREADS": "1",
-            "NUMEXPR_NUM_THREADS": "1", "WANDB_MODE": "disabled", "WANDB_DISABLED": "true",
-            "MPLBACKEND": "Agg", "PYTHONUNBUFFERED": "1"}
+    """Portable child environment; gpu=None preserves the allocated CUDA mask.
+
+    Explicit gpu keeps the original controller's single-GPU masking interface.
+    New multi-GPU launchers pass None and select logical devices in trainer argv.
+    """
+    executable = shutil.which(PYTHON) or PYTHON
+    prefix = Path(executable).expanduser().resolve().parents[1]
+    configured_native = os.environ.get("LOKI_NATIVE_DIR")
+    native = Path(configured_native).expanduser().resolve() if configured_native else prefix / "share/loki-native"
+    paths = [str(REPO), str(REPO / "metamorph"), str(REPO / "derl")]
+    if os.environ.get("PYTHONPATH"):
+        paths.append(os.environ["PYTHONPATH"])
+    result = {"PATH": str(prefix / "bin") + os.pathsep + os.environ.get("PATH", ""),
+              "PYTHONPATH": os.pathsep.join(paths), "MUJOCO_PY_FORCE_CPU": "1",
+              "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "MKL_NUM_THREADS": "1",
+              "NUMEXPR_NUM_THREADS": "1", "WANDB_MODE": "disabled", "WANDB_DISABLED": "true",
+              "MPLBACKEND": "Agg", "PYTHONUNBUFFERED": "1"}
+    if gpu is not None:
+        result.update(CUDA_VISIBLE_DEVICES=str(gpu), CUDA_DEVICE_ORDER="PCI_BUS_ID")
+    elif "CUDA_VISIBLE_DEVICES" in os.environ:
+        result["CUDA_VISIBLE_DEVICES"] = os.environ["CUDA_VISIBLE_DEVICES"]
+    if "CUDA_DEVICE_ORDER" in os.environ:
+        result["CUDA_DEVICE_ORDER"] = os.environ["CUDA_DEVICE_ORDER"]
+    mujoco = os.environ.get("MUJOCO_PY_MUJOCO_PATH")
+    if not mujoco and (configured_native or native.is_dir()):
+        mujoco = str(native / "mujoco210")
+    libraries = []
+    if mujoco:
+        result["MUJOCO_PY_MUJOCO_PATH"] = mujoco
+        libraries.append(str(Path(mujoco).expanduser() / "bin"))
+    if configured_native or native.is_dir():
+        libraries.append(str(native / "osmesa/usr/lib/x86_64-linux-gnu"))
+    libraries.append(str(prefix / "lib"))
+    if os.environ.get("LD_LIBRARY_PATH"):
+        libraries.append(os.environ["LD_LIBRARY_PATH"])
+    result["LD_LIBRARY_PATH"] = os.pathsep.join(libraries)
+    return result
 
 
 def budget(steps, multi):

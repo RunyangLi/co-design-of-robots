@@ -1,5 +1,7 @@
 # 在另一台服务器使用这份 Loki
 
+> 新增的 Sol 多 GPU 入口和自动环境安装见 [`SERVER_SETUP.md`](SERVER_SETUP.md)。下面的单簇命令需要显式传入 `--cluster-tar-dir`。
+
 本仓库保存代码和第 **191 epoch** 的 VAE；较大的数据与实验产物放在 GitHub Release **`loki-epoch191-migration-v1`**，通过下载脚本恢复。迁移包排除 `step_records` 和 `data_cache`，保留其余迁移清单内的数据、权重和结果。
 
 目前已完成：50 万条数据的 VAE、全部 **40 簇**的聚类与诊断，以及 **第 0 簇**的一次完整机器人演化。第 0 簇完成 1,220 次 PPO 更新、99,942,400 个训练步。其余簇的演化没有全部完成；4,000 项未见任务评估和 40 项策略微调后来被用户取消。下载这些文件不代表已经完成那些评估，也不代表已经复现论文全部结果。
@@ -83,8 +85,10 @@ PY
 
 ```bash
 bash scripts/train_epoch191_cluster.sh --help
-CUDA_VISIBLE_DEVICES=0 bash scripts/train_epoch191_cluster.sh 0 --dry-run
-CUDA_VISIBLE_DEVICES=0 bash scripts/train_epoch191_cluster.sh 0
+CUDA_VISIBLE_DEVICES=0 bash scripts/train_epoch191_cluster.sh 0 \
+  --cluster-tar-dir "$PWD/reproduction/runs/epoch191_20261113/clustering/cluster_tars" --dry-run
+CUDA_VISIBLE_DEVICES=0 bash scripts/train_epoch191_cluster.sh 0 \
+  --cluster-tar-dir "$PWD/reproduction/runs/epoch191_20261113/clustering/cluster_tars"
 ```
 
 `CUDA_VISIBLE_DEVICES=0` 是新机器上的示例选择；请按实际情况修改。源码中的 `DEVICE cuda:0` 指所选可见设备中的第一个逻辑 GPU。脚本保留用户给定的 `CUDA_VISIBLE_DEVICES`，不会固定使用旧机器的 GPU1。
@@ -95,6 +99,7 @@ CUDA_VISIBLE_DEVICES=0 bash scripts/train_epoch191_cluster.sh 0
 LOKI_PYTHON=/path/to/conda/envs/loki/bin/python \
 CUDA_VISIBLE_DEVICES=0 \
 bash scripts/train_epoch191_cluster.sh 1 \
+  --cluster-tar-dir "$PWD/reproduction/runs/epoch191_20261113/clustering/cluster_tars" \
   --output-dir "$PWD/metamorph/output/my_new_server/cluster01" \
   --seed 3429
 ```

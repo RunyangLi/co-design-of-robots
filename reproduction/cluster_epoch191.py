@@ -141,11 +141,13 @@ def provenance(args, output, progress):
                   else sha256_file(identity["path"]))
         inputs[name] = {"identity": identity, "sha256": digest}
     sources = {name: sha256_file(ROOT / name) for name in
-               ("vae/model.py", "vae/webdata.py", "tools/util.py")}
+               ("vae/model.py", "vae/webdata.py", "tools/util.py",
+                "reproduction/parallel_embedding.py")}
     versions = {name: importlib.metadata.version(name) for name in
                 ("torch", "numpy", "scikit-learn", "webdataset", "threadpoolctl")}
     parameters = {"seed": args.seed, "n_clusters": args.n_clusters,
                   "batch_size": args.batch_size, "device": args.device,
+                  "num_gpus": args.num_gpus,
                   "expected_samples": args.expected_samples,
                   "cpu_threads": args.cpu_threads,
                   "architecture": {"num_layers": 4, "n_tokens": 11, "d_token": 14,
@@ -158,6 +160,18 @@ def provenance(args, output, progress):
                                   "cudnn_benchmark": False,
                                   "cudnn_deterministic": True,
                                   "CUBLAS_WORKSPACE_CONFIG": ":4096:8"}}
+    if args.num_gpus > 1:
+        from reproduction.parallel_embedding import strategy
+        parameters["parallel_embedding"] = strategy(
+            args.num_gpus, args.batch_size, args.seed, args.cpu_threads)
+        parameters["determinism"]["seed_scope"] = "Base seed above; each worker uses its recorded rank-derived seed, not a shared single-GPU RNG stream"
+    else:
+        parameters["parallel_embedding"] = {
+            "mode": "original_single_device_embedding",
+            "batch_size_per_worker": args.batch_size,
+            "num_gpus": 1 if args.device.startswith("cuda") else 0,
+            "seed": args.seed,
+            "posterior_sampling": "full VAE forward then SECOND posterior draw"}
     value = {"format": FORMAT, "inputs": inputs, "source_sha256": sources,
              "versions": versions, "python": sys.version,
              "parameters": parameters,
@@ -183,6 +197,8 @@ def check_input_identities(proof):
 
 
 def embed(args, output, fingerprint, progress):
+    if args.num_gpus > 1:
+        return embed_parallel(args, output, fingerprint, progress)
     import numpy as np
     import torch
     from torch.nn.functional import one_hot
@@ -281,6 +297,144 @@ def embed(args, output, fingerprint, progress):
     return finish_stage(output, "embedding", fingerprint,
                         [latent_file, output / "keys.json", sequence_file,
                          output / "rejected_samples.json"], summary, started, progress)
+
+
+def embed_parallel(args, output, fingerprint, progress):
+    """Read the tar once; bound GPU work and preserve the source key/row order."""
+    import numpy as np
+    import torch
+    from tools.util import D_TOKEN, validity_check
+    from vae.webdata import FilteredTensorWebDataset, data_decoder, get_webdataloader
+    from reproduction.parallel_embedding import ParallelEmbeddingPool, strategy
+
+    previous = checked_receipt(output, "embedding", fingerprint, progress)
+    if previous:
+        return previous
+    started = time.monotonic()
+    if not torch.cuda.is_available():
+        raise ValueError("--num-gpus > 1 requires CUDA")
+    visible = torch.cuda.device_count()
+    if args.num_gpus > visible:
+        raise ValueError("Requested {} logical GPUs, but only {} are visible; keep the scheduler's CUDA_VISIBLE_DEVICES"
+                         .format(args.num_gpus, visible))
+    parameters = strategy(args.num_gpus, args.batch_size, args.seed, args.cpu_threads)
+    progress.update("embedding", rows=0, source_samples=0, num_gpus=args.num_gpus,
+                    batch_size_per_worker=args.batch_size, total=args.expected_samples,
+                    parallel_strategy=parameters)
+    # The parent performs decoding/validation only. Model construction and all
+    # device tensors belong exclusively to the spawned GPU workers.
+    torch.set_num_threads(parameters["parent_cpu_threads"])
+    dataset = FilteredTensorWebDataset(str(args.data_tar), input_dim=D_TOKEN,
+                                       filter=lambda sample: True).decode(data_decoder)
+    dataloader = get_webdataloader(dataset, batch_size=args.batch_size)
+    temporary = output / "latents.partial.npy"
+    latent_file = output / "latents.npy"
+    latents = np.lib.format.open_memmap(str(temporary), mode="w+", dtype=np.float32,
+                                      shape=(args.expected_samples, 11, 32))
+    keys, lengths, rejected = [], [], []
+    seen = set()
+    written = np.zeros(args.expected_samples, dtype=np.bool_)
+    counters = {"source_samples": 0, "written_rows": 0, "returned_source_samples": 0,
+                "prepared_batches": 0, "completed_batches": 0}
+    worker_receipt = output / "embedding_workers.json"
+
+    def batches():
+        for batch_index, (batch_keys, cpu_x, cpu_mask) in enumerate(dataloader):
+            cpu_x = cpu_x.float().masked_fill(cpu_mask.float() == 0, 0)
+            if tuple(cpu_x.shape[1:]) != (11, D_TOKEN) or len(batch_keys) != len(cpu_x):
+                raise ValueError("Unexpected source tensor/key batch shape")
+            row_start = len(keys)
+            accepted_positions = []
+            for position, key in enumerate(batch_keys):
+                key = str(key)
+                if key in seen:
+                    raise ValueError("Duplicate source key: " + key)
+                seen.add(key)
+                counters["source_samples"] += 1
+                if counters["source_samples"] > args.expected_samples:
+                    raise ValueError("Source has more than --expected-samples samples")
+                try:
+                    length = validity_check(cpu_x[position], cpu_x[position, :, -1:])
+                    if length < 4:
+                        raise ValueError("Official clustering requires sequence length >= 4")
+                except ValueError as error:
+                    rejected.append({"key": key, "reason": str(error)})
+                    continue
+                accepted_positions.append(position)
+                keys.append(key)
+                lengths.append(length)
+            counters["prepared_batches"] += 1
+            yield {"batch_index": batch_index, "row_start": row_start, "row_stop": len(keys),
+                   "accepted_positions": accepted_positions, "source_samples": len(cpu_x),
+                   "values": np.ascontiguousarray(cpu_x.numpy(), dtype=np.float32)}
+
+    pool = ParallelEmbeddingPool(args.checkpoint, args.num_gpus, args.seed, args.cpu_threads)
+    try:
+        with pool:
+            for metadata, latent_batch in pool.results(batches()):
+                start, stop = metadata["row_start"], metadata["row_stop"]
+                positions = metadata["accepted_positions"]
+                if (not isinstance(latent_batch, np.ndarray) or latent_batch.dtype != np.float32
+                        or latent_batch.shape != (metadata["source_samples"], 11, 32)
+                        or not np.isfinite(latent_batch).all()):
+                    raise ValueError("Worker returned invalid embedding shape/dtype/values")
+                if (not 0 <= start <= stop <= len(keys) or stop - start != len(positions)
+                        or written[start:stop].any()
+                        or any(not 0 <= position < len(latent_batch) for position in positions)):
+                    raise ValueError("Worker batch-to-source row mapping is invalid or duplicated")
+                latents[start:stop] = latent_batch[positions]
+                written[start:stop] = True
+                counters["written_rows"] += stop - start
+                counters["returned_source_samples"] += metadata["source_samples"]
+                counters["completed_batches"] += 1
+                progress.update("embedding", rows=counters["written_rows"],
+                                source_samples=counters["source_samples"],
+                                rejected=len(rejected), total=args.expected_samples,
+                                completed_batches=counters["completed_batches"],
+                                prepared_batches=counters["prepared_batches"],
+                                submitted_batches=sum(row["submitted_batches"] for row in pool.stats),
+                                last_completed_batch=metadata["batch_index"],
+                                num_gpus=args.num_gpus, gpu_workers=pool.stats,
+                                seconds=time.monotonic() - started)
+        atomic_json(output / "rejected_samples.json", rejected)
+        if (counters["source_samples"] != args.expected_samples
+                or counters["returned_source_samples"] != args.expected_samples
+                or len(keys) != args.expected_samples or len(lengths) != len(keys)
+                or counters["written_rows"] != len(keys) or not written.all()
+                or counters["completed_batches"] != counters["prepared_batches"]
+                or sum(row["submitted_batches"] for row in pool.stats) != counters["prepared_batches"]):
+            raise ValueError("Full-data multi-GPU embedding did not cover every source sample and output row exactly once: "
+                             + json.dumps(counters, sort_keys=True))
+        latents.flush()
+        del latents
+        os.replace(str(temporary), str(latent_file))
+        atomic_json(output / "keys.json", keys)
+        sequence_file = output / "sequence_lengths.npy"
+        with (output / "sequence_lengths.partial.npy").open("wb") as stream:
+            np.save(stream, np.asarray(lengths, dtype=np.int16), allow_pickle=False)
+        os.replace(str(output / "sequence_lengths.partial.npy"), str(sequence_file))
+        values, counts = np.unique(lengths, return_counts=True)
+        workers = {"completed": True, "strategy": parameters, "gpu_workers": pool.stats,
+                   "counts": counters, "seconds": time.monotonic() - started,
+                   "timing_definition": "Per-worker compute_seconds includes CPU preparation and H2D/forward/second posterior draw/D2H; excludes queue and initializer time.",
+                   "measured_performance_claim": None}
+        atomic_json(worker_receipt, workers)
+        summary = {"samples": len(keys), "source_samples": counters["source_samples"],
+                   "rejected_samples": len(rejected), "shape": [len(keys), 11, 32],
+                   "dtype": "float32", "parallel_embedding": workers,
+                   "sequence_length_counts": {str(int(v)): int(c) for v, c in zip(values, counts)}}
+        return finish_stage(output, "embedding", fingerprint,
+                            [latent_file, output / "keys.json", sequence_file,
+                             output / "rejected_samples.json", worker_receipt], summary, started, progress)
+    except BaseException as error:
+        # No embedding receipt is published on failure. Partial mmap data may
+        # remain for diagnosis, but a retry restarts this unfinished stage.
+        atomic_json(output / "rejected_samples.json", rejected)
+        atomic_json(worker_receipt, {"completed": False, "strategy": parameters,
+                                    "gpu_workers": pool.stats, "counts": counters,
+                                    "seconds": time.monotonic() - started,
+                                    "error": str(error), "error_type": type(error).__name__})
+        raise
 
 
 def fit_kmeans(args, output, fingerprint, progress):
@@ -482,16 +636,25 @@ def parse_args():
     parser.add_argument("--out-dir", required=True, type=Path)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--n-clusters", type=int, default=40)
-    parser.add_argument("--batch-size", type=int, default=4096)
-    parser.add_argument("--device", default="cuda:0")
-    parser.add_argument("--cpu-threads", type=int, default=32)
+    parser.add_argument("--batch-size", type=int, default=4096,
+                        help="Samples per model batch; with multiple GPUs this is PER worker, not a global batch")
+    parser.add_argument("--device", default="cuda:0",
+                        help="Single-device target (including cpu); multi-GPU mode uses logical cuda:0..N-1")
+    parser.add_argument("--num-gpus", type=int, default=1,
+                        help="1 keeps the original single-device path; N>1 spawns one model per visible logical GPU, with rank-specific posterior RNG streams")
+    parser.add_argument("--cpu-threads", type=int, default=32,
+                        help="CPU thread budget; multi-GPU embedding splits it across parent and workers and requires at least N+1")
     parser.add_argument("--expected-samples", type=int, default=500000,
                         help="Strict source and accepted sample count; production default is all 500000")
     parser.add_argument("--stop-after", choices=("embedding", "kmeans", "artifacts"), default="artifacts")
     args = parser.parse_args()
-    if (args.n_clusters <= 0 or args.batch_size <= 0 or args.cpu_threads <= 0
+    if (args.n_clusters <= 0 or args.batch_size <= 0 or args.cpu_threads <= 0 or args.num_gpus <= 0
             or args.expected_samples < args.n_clusters):
         parser.error("Counts must be positive and expected-samples must be >= n-clusters")
+    if args.num_gpus > 1 and args.device not in ("cuda", "cuda:0"):
+        parser.error("--num-gpus > 1 uses logical cuda:0..N-1; set --device cuda:0 and select physical GPUs with CUDA_VISIBLE_DEVICES or the scheduler")
+    if args.num_gpus > 1 and args.cpu_threads < args.num_gpus + 1:
+        parser.error("--num-gpus N requires --cpu-threads >= N+1 for parent decoding and GPU workers")
     args.checkpoint = args.checkpoint.resolve(strict=True)
     args.data_tar = args.data_tar.resolve(strict=True)
     args.out_dir = args.out_dir.resolve()

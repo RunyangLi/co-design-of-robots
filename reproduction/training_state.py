@@ -145,9 +145,40 @@ def restore_rng_once(trainer):
     random.setstate(state["python"])
     np.random.set_state(state["numpy"])
     torch.set_rng_state(state["torch"])
-    if state["cuda"] and torch.cuda.is_available():
-        torch.cuda.set_rng_state_all(state["cuda"])
+    device = torch.device(getattr(trainer, "device", "cpu"))
+    if device.type == "cuda":
+        if not torch.cuda.is_available():
+            raise ValueError("CUDA is required to restore this trainer's device RNG")
+        current = state.get("cuda_current")
+        legacy = state.get("cuda", [])
+        if current is not None:
+            # The policy may move to another allocated logical GPU on resume.
+            # Its RNG stream follows the trainer, not the old device number.
+            torch.cuda.set_rng_state(current, device=device)
+        elif legacy:
+            index = device.index if device.index is not None else torch.cuda.current_device()
+            if len(legacy) == 1:
+                torch.cuda.set_rng_state(legacy[0], device=device)
+            elif index < len(legacy):
+                warnings.warn(
+                    "Legacy checkpoint stores RNG for every visible GPU without the policy's source device. "
+                    "Restoring the current logical index; remapping legacy policies across GPUs is not an exact RNG replay.",
+                    RuntimeWarning, stacklevel=2)
+                torch.cuda.set_rng_state(legacy[index], device=device)
+            else:
+                raise ValueError("Cannot map legacy multi-device CUDA RNG to this logical GPU")
     del trainer._reproduction_rng
+
+
+def _capture_rng(trainer):
+    device = torch.device(getattr(trainer, "device", "cpu"))
+    current = None
+    if device.type == "cuda" and torch.cuda.is_initialized():
+        current = torch.cuda.get_rng_state(device=device)
+    return {"python": random.getstate(), "numpy": np.random.get_state(),
+            "torch": torch.get_rng_state(), "cuda": [],
+            "cuda_current": current, "cuda_source_device": str(device),
+            "cuda_restore_policy": "restore_policy_stream_on_current_trainer_device"}
 
 
 def save(trainer, cfg, iteration, kind):
@@ -177,9 +208,7 @@ def save(trainer, cfg, iteration, kind):
              "ob_rms": module.get_ob_rms(trainer.envs),
              "vec_normalize_state": _normalization_state(trainer.envs),
              "statistics_blob": cloudpickle.dumps({name: getattr(trainer, name) for name in names if hasattr(trainer, name)}),
-             "rng": {"python": random.getstate(), "numpy": np.random.get_state(),
-                     "torch": torch.get_rng_state(),
-                     "cuda": torch.cuda.get_rng_state_all() if torch.cuda.is_initialized() else []},
+             "rng": _capture_rng(trainer),
              "pool_root": None if pool_root is None else str(pool_root.resolve()),
              "saved_unix": time.time(), "simulator_restart": "episode reset after recovery"}
     target = output / "last_training_state.pt"

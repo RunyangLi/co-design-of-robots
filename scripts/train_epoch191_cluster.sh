@@ -4,11 +4,15 @@ set -euo pipefail
 
 usage() {
     cat <<'EOF'
-Usage: bash scripts/train_epoch191_cluster.sh [CLUSTER_INDEX] [options]
+Usage: bash scripts/train_epoch191_cluster.sh [CLUSTER_INDEX] --cluster-tar-dir DIR [options]
 
 Starts a new flat-terrain Loki experiment; CLUSTER_INDEX defaults to 0 (0..39).
 
 Options:
+  --cluster-tar-dir DIR  Required: tar directory from the NEW clustering run.
+  --vae-path DIR   VAE directory containing model.pt; default:
+                    <repo>/pretrained/vae_epoch191
+  --device cuda:N  Logical GPU within CUDA_VISIBLE_DEVICES; default: cuda:0.
   --output-dir DIR  New, empty output directory. Default:
                     <repo>/metamorph/output/epoch191_server/clusterXX
   --seed N         Random seed in 0..4294967295; default: 3429.
@@ -24,11 +28,12 @@ Environment:
 
 Required assets:
   <repo>/pretrained/vae_epoch191/model.pt
-  <repo>/reproduction/runs/epoch191_20261113/clustering/cluster_tars/
-      latent_cluster40_<CLUSTER_INDEX>.tar
+  <explicit --cluster-tar-dir>/latent_cluster40_<CLUSTER_INDEX>.tar
 
 The script refuses non-empty output directories and the historical epoch191 run.
 It runs in the foreground; it does not launch the old controller or other clusters.
+For queued multi-GPU training and --resume-state auto, use:
+  python -m reproduction.parallel_rl --help
 Nominal budget: 100,000,000 steps; 1,220 updates x 32 envs x 2,560 steps
 executes 99,942,400 training steps, matching the original cluster00 experiment.
 EOF
@@ -41,10 +46,22 @@ CLUSTER_GIVEN=0
 OUTPUT_DIR=
 SEED=3429
 DRY_RUN=0
+CLUSTER_DIR=
+VAE_DIR=
+DEVICE=cuda:0
 while (($#)); do
     case "$1" in
         -h|--help) usage; exit 0 ;;
         --dry-run) DRY_RUN=1; shift ;;
+        --cluster-tar-dir)
+            (($# >= 2)) || fail '--cluster-tar-dir requires a directory'
+            CLUSTER_DIR=$2; shift 2 ;;
+        --vae-path)
+            (($# >= 2)) || fail '--vae-path requires a directory'
+            VAE_DIR=$2; shift 2 ;;
+        --device)
+            (($# >= 2)) || fail '--device requires cuda:N'
+            DEVICE=$2; shift 2 ;;
         --output-dir)
             (($# >= 2)) || fail '--output-dir requires a directory'
             OUTPUT_DIR=$2; shift 2 ;;
@@ -57,6 +74,9 @@ while (($#)); do
             CLUSTER_INDEX=$1; CLUSTER_GIVEN=1; shift ;;
     esac
 done
+
+[[ -n "$CLUSTER_DIR" ]] || fail '--cluster-tar-dir must explicitly select the NEW clustering tar directory'
+[[ "$DEVICE" =~ ^cuda:[0-9]+$ ]] || fail '--device must be a logical device such as cuda:0'
 
 [[ "$CLUSTER_INDEX" =~ ^[0-9]{1,2}$ ]] || fail 'CLUSTER_INDEX must be 0..39'
 CLUSTER_INDEX=$((10#$CLUSTER_INDEX))
@@ -81,8 +101,9 @@ if [[ -e "$OUTPUT_DIR" ]]; then
     [[ -z "$(ls -A -- "$OUTPUT_DIR")" ]] || fail "output directory is not empty: $OUTPUT_DIR"
 fi
 
-VAE_DIR="$ROOT/pretrained/vae_epoch191"
-CLUSTER_DIR="$ROOT/reproduction/runs/epoch191_20261113/clustering/cluster_tars"
+VAE_DIR=${VAE_DIR:-"$ROOT/pretrained/vae_epoch191"}
+VAE_DIR="$("$PYTHON" -c 'from pathlib import Path; import sys; print(Path(sys.argv[1]).expanduser().resolve())' "$VAE_DIR")"
+CLUSTER_DIR="$("$PYTHON" -c 'from pathlib import Path; import sys; print(Path(sys.argv[1]).expanduser().resolve())' "$CLUSTER_DIR")"
 CLUSTER_TAR="$CLUSTER_DIR/latent_cluster40_$CLUSTER_INDEX.tar"
 MISSING=0
 for ASSET in "$VAE_DIR/model.pt" "$CLUSTER_TAR"; do
@@ -102,7 +123,7 @@ export WANDB_MODE=${WANDB_MODE:-disabled} WANDB_DISABLED=${WANDB_DISABLED:-true}
 export MPLBACKEND=Agg PYTHONUNBUFFERED=1
 
 COMMAND=("$PYTHON" tools/train_loki.py
-    --cfg configs/ft.yaml --vae_path "$VAE_DIR"
+    --cfg configs/ft.yaml --vae_path "$VAE_DIR" --device "$DEVICE"
     OUT_DIR "$OUTPUT_DIR"
     LOKI.TRAIN True LOKI.NUM_WALKER 20 LOKI.NUM_DROP_WALKER 2
     LOKI.DROP_FREQ 2 LOKI.DROP_WARMUP 2 LOKI.SAMPLE_SIZE 128
@@ -110,7 +131,7 @@ COMMAND=("$PYTHON" tools/train_loki.py
     LOKI.CLUSTER_LABEL "$CLUSTER_INDEX" LOKI.CLUSTER_TAR_DIR "$CLUSTER_DIR"
     LOKI.RESUME_ITER -1 PPO.MAX_STATE_ACTION_PAIRS 1e8
     PPO.NUM_ENVS 32 PPO.TIMESTEPS 2560 PPO.EPOCHS 8 PPO.BATCH_SIZE 5120
-    LOG_PERIOD 10 DEVICE cuda:0 ENV.TYPE ft RNG_SEED "$SEED")
+    LOG_PERIOD 10 DEVICE "$DEVICE" ENV.TYPE ft RNG_SEED "$SEED")
 
 printf 'Repository: %s\nOutput: %s\n' "$ROOT" "$OUTPUT_DIR"
 printf 'CUDA_VISIBLE_DEVICES: %s\n' "${CUDA_VISIBLE_DEVICES-<unset; CUDA default visibility applies>}"

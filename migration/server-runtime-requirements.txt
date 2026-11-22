@@ -1,0 +1,35 @@
+# Python 3.8 runtime pins, matching the completed Loki run's core packages.
+# Torch/cu124 and mujoco-py are installed separately by setup_server_env.sh.
+# This is a portable server profile; environment.lock.yaml preserves the full
+# original workstation environment, including its transitive dependencies.
+setuptools==65.7.0
+Cython==0.29.37
+numpy==1.23.1
+scipy==1.10.1
+scikit-learn==1.3.2
+threadpoolctl==3.5.0
+networkx==2.8.8
+matplotlib==3.7.5
+pandas==2.0.3
+seaborn==0.13.2
+lxml==5.4.0
+PyYAML==6.0.2
+webdataset==0.2.86
+braceexpand==0.1.7
+gym==0.17.1
+cloudpickle==1.3.0
+pyglet==1.5.0
+glfw==2.7.0
+PyOpenGL==3.1.7
+imageio==2.34.2
+imageio-ffmpeg==0.5.1
+moviepy==1.0.3
+transforms3d==0.4.2
+wandb==0.17.9
+tqdm==4.67.1
+psutil==6.1.1
+requests==2.32.4
+setproctitle==1.3.8
+cffi==1.17.1
+fasteners==0.20
+xvfbwrapper==0.2.9

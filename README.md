@@ -2,6 +2,7 @@
 
 > **本仓库的 epoch191 迁移包：** 已训练 VAE 位于 [`pretrained/vae_epoch191/`](pretrained/vae_epoch191/)。
 > 完整数据集、40 簇聚类和已有训练结果通过同仓库 Release 分发；下载、校验及新服务器启动步骤见 [`MIGRATION.md`](MIGRATION.md)。
+> **Sol 多 GPU 版本：** 自动安装 MuJoCo 环境、双卡聚类和按簇并行强化学习见 [`SERVER_SETUP.md`](SERVER_SETUP.md)。
 
 <table width="100%">
 <tr><td align="center">

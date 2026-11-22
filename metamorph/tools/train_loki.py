@@ -104,6 +104,9 @@ def parse_args():
 
 
 def loki_train(args, train=True):
+    device = torch.device(cfg.DEVICE)
+    if device.type == "cuda":
+        torch.cuda.set_device(device)
     su.set_seed(cfg.RNG_SEED)
     # Configure the CUDNN backend
     if torch.cuda.is_available():
