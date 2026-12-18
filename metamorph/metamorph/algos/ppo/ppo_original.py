@@ -75,6 +75,8 @@ class PPO:
         self.buffer.to(self.device)
         self.start = time.time()
 
+        # Last iteration that actually completed; -1 before the first one.
+        self._reproduction_last_iter = getattr(self, "_reproduction_start_iter", 0) - 1
         for cur_iter in range(getattr(self, "_reproduction_start_iter", 0), cfg.PPO.MAX_ITERS):
             print("!! ", cur_iter, cfg.PPO.MAX_ITERS, flush=True)
             if cfg.PPO.EARLY_EXIT and cur_iter >= cfg.PPO.EARLY_EXIT_MAX_ITERS:
@@ -125,9 +127,12 @@ class PPO:
                 self._log_stats(cur_iter)
                 self.save_model()
                 training_state.save(self, cfg, cur_iter, "finetune")
+            self._reproduction_last_iter = cur_iter
 
-        if cfg.PPO.MAX_ITERS > 0:
-            training_state.save(self, cfg, cfg.PPO.MAX_ITERS - 1, "finetune")
+        # Save the iteration that really ran last. After PPO.EARLY_EXIT the state used
+        # to be stamped MAX_ITERS - 1, so a later --resume-state run did nothing.
+        if self._reproduction_last_iter >= 0:
+            training_state.save(self, cfg, self._reproduction_last_iter, "finetune")
         print("Finished Training: {}".format(self.file_prefix))
 
     def train_on_batch(self, cur_iter):

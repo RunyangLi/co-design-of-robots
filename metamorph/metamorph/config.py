@@ -606,6 +606,31 @@ _C.NODE_ID = -1
 _C.NUM_NODES = 1
 
 # Unimal template path relative to the basedir
+# --------------------------------------------------------------------------- #
+# Critic-surrogate training (tools/train_critic.py)
+# --------------------------------------------------------------------------- #
+_C.CRITIC = CN()
+
+# Every reset scales limb length, density, joint range and motor gear by random
+# factors in [1 - x, 1 + x]. 0 turns it off.
+_C.CRITIC.ATTRIBUTE_JITTER = 0.0
+
+# Train on a moving window of ENV.WALKERS. The list is ROTATE_GROUPS blocks of
+# equal size (one per cluster); ROTATE_ACTIVE bodies of each block are in use and
+# the window moves on by ROTATE_SHIFT bodies every ROTATE_PERIOD iterations.
+# ROTATE_PERIOD 0 trains on all bodies all the time.
+_C.CRITIC.ROTATE_PERIOD = 0
+
+_C.CRITIC.ROTATE_GROUPS = 1
+
+_C.CRITIC.ROTATE_ACTIVE = 0
+
+_C.CRITIC.ROTATE_SHIFT = 0
+
+# Start from this snapshot (snapshots/iter_NNNNNN.pt of another run) instead of
+# random weights; ignored when the run resumes its own saved state.
+_C.CRITIC.INIT_SNAPSHOT = ""
+
 _C.UNIMAL_TEMPLATE = "./metamorph/envs/assets/unimal.xml"
 
 # Save histogram weights

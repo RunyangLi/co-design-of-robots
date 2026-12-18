@@ -14,6 +14,7 @@ from metamorph.utils import spaces as spu
 from metamorph.utils import sample as su
 from metamorph.utils import xml as xu
 from metamorph.envs.modules.agent import create_agent_xml
+from metamorph.utils.attribute_jitter import jitter_xml
 
 
 DEFAULT_SIZE = 1024
@@ -110,6 +111,10 @@ class UnimalEnv(gym.Env):
             [True, False], self.np_random
         )
         self.xml_str = self.unimal_xmls[idx]
+        if cfg.CRITIC.ATTRIBUTE_JITTER > 0:
+            # A new variant of the body for this episode (training only: the
+            # evaluation environments never call update).
+            self.xml_str = jitter_xml(self.xml_str, cfg.CRITIC.ATTRIBUTE_JITTER, self.np_random)
 
     ###########################################################################
     # Functions to setup env attributes
